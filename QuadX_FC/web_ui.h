@@ -76,7 +76,11 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
 <header>
   <h1><b>QuadX</b> FC ESP32-S3</h1>
   <span class="dot" id="dot"></span>
-  <span class="mono" id="cst" style="font-size:12px">Đang kết nối...</span>
+  <span class="mono" id="cst" style="font-size:12px" data-i="st_conning">Đang kết nối...</span>
+  <select id="lang" aria-label="Language" onchange="setLang(this.value)" style="background:#30363d;color:#f0f6fc;border-color:#484f58;font-size:11.5px;padding:3px 6px">
+    <option value="vi">Tiếng Việt</option>
+    <option value="en">English</option>
+  </select>
   <div class="chips">
     <span class="chip" id="c_arm">DISARM</span>
     <span class="chip" id="c_mode">ANGLE</span>
@@ -92,23 +96,23 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
 </header>
 
 <nav id="nav">
-  <button data-t="0" class="on">1. Tổng quan &amp; HUD</button>
-  <button data-t="1">2. Hiệu chuẩn (NVS)</button>
-  <button data-t="2">3. Tuning PID &amp; TPA</button>
-  <button data-t="3">4. Motor &amp; Calib ESC</button>
-  <button data-t="4" onclick="loadLogs(false)">5. Blackbox Log</button>
+  <button data-t="0" class="on" data-i="tab0">1. Tổng quan &amp; HUD</button>
+  <button data-t="1" data-i="tab1">2. Hiệu chuẩn (NVS)</button>
+  <button data-t="2" data-i="tab2">3. Tuning PID &amp; TPA</button>
+  <button data-t="3" data-i="tab3">4. Motor &amp; Calib ESC</button>
+  <button data-t="4" onclick="loadLogs(false)" data-i="tab4">5. Blackbox Log</button>
 </nav>
 
 <main>
   <!-- TAB 1: TONG QUAN -->
   <div class="tab on" id="t0">
     <section class="w">
-      <div class="banner" id="banner">Đang tải dữ liệu từ ESP32-S3...</div>
-      <p class="hint" id="blk_hint">Điều kiện ARM: RX SBUS (GPIO17) OK · MPU6050 OK · Ga &le; 1050 µs · Nghiêng &lt; 25° · Không trong Calib · Gạt CH6 &gt; 1700 µs.</p>
+      <div class="banner" id="banner" data-i="bn_init">Đang tải dữ liệu từ ESP32-S3...</div>
+      <p class="hint" id="blk_hint" data-i="blk_hint">Điều kiện ARM: RX SBUS (GPIO17) OK · MPU6050 OK · Ga &le; 1050 µs · Nghiêng &lt; 25° · Không trong Calib · Gạt CH6 &gt; 1700 µs.</p>
     </section>
 
     <section>
-      <h2>Chân trời nhân tạo &amp; Góc bay</h2>
+      <h2 data-i="h_ahrs">Chân trời nhân tạo &amp; Góc bay</h2>
       <svg viewBox="-100 -100 200 200">
         <defs><clipPath id="cp"><circle r="90"/></clipPath></defs>
         <g clip-path="url(#cp)">
@@ -131,7 +135,7 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
     </section>
 
     <section>
-      <h2>La bàn QMC5883P (I2C0 0x2C)</h2>
+      <h2 data-i="h_comp">La bàn QMC5883P (I2C0 0x2C)</h2>
       <svg viewBox="0 0 200 200">
         <circle cx="100" cy="100" r="88" fill="none" stroke="var(--ln)" stroke-width="2.5"/>
         <g id="rose">
@@ -154,14 +158,14 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
     </section>
 
     <section>
-      <h2>4 Motor QuadX (PWM 400 Hz)</h2>
+      <h2 data-i="h_mot4">4 Motor QuadX (PWM 400 Hz)</h2>
       <svg id="quadsvg" viewBox="0 0 220 220"></svg>
       <div id="escbars"></div>
       <p class="hint">FL: GPIO7 (CW) · FR: GPIO12 (CCW) · BL: GPIO6 (CCW) · BR: GPIO13 (CW)</p>
     </section>
 
     <section>
-      <h2>Tay cầm SBUS (MC7RE V2 · GPIO17)</h2>
+      <h2 data-i="h_sbus">Tay cầm SBUS (MC7RE V2 · GPIO17)</h2>
       <svg viewBox="0 0 250 130" style="max-width:320px">
         <g fill="none" stroke="var(--ln)"><rect x="5" y="8" width="100" height="100"/><rect x="145" y="8" width="100" height="100"/><path d="M55 8v100M5 58h100M195 8v100M145 58h100"/></g>
         <circle id="sL" cx="55" cy="108" r="6" fill="var(--ac)"/>
@@ -171,19 +175,19 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
       <div id="rcbars"></div>
       <div class="calcard" style="margin-top:8px">
         <div class="hint mono" id="rc_off">Lệch tâm 1500µs: R: – · P: – · Y: –</div>
-        <div class="row"><label for="db_rp">Deadband R/P (µs)</label><input type="range" id="db_rp_r" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"><input type="number" id="db_rp" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"></div>
-        <div class="row"><label for="db_yaw">Deadband Yaw (µs)</label><input type="range" id="db_yaw_r" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"><input type="number" id="db_yaw" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"></div>
+        <div class="row"><label for="db_rp" data-i="lbl_dbrp">Deadband R/P (µs)</label><input type="range" id="db_rp_r" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"><input type="number" id="db_rp" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"></div>
+        <div class="row"><label for="db_yaw" data-i="lbl_dby">Deadband Yaw (µs)</label><input type="range" id="db_yaw_r" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"><input type="number" id="db_yaw" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"></div>
         <div class="acts" style="margin-bottom:0">
-          <button onclick="suggestDb()">Gợi ý theo cần nghỉ</button>
-          <button onclick="applyDb(false)">Áp dụng RAM</button>
-          <button class="pri" onclick="applyDb(true)">Lưu NVS</button>
+          <button onclick="suggestDb()" data-i="btn_sug">Gợi ý theo cần nghỉ</button>
+          <button onclick="applyDb(false)" data-i="btn_ram">Áp dụng RAM</button>
+          <button class="pri" onclick="applyDb(true)" data-i="btn_nvs">Lưu NVS</button>
         </div>
       </div>
       <p class="hint">TPA hiện tại: <b class="mono" id="vtpa">1.00</b> · Vòng lặp: <b class="mono" id="vhz">–</b> Hz · Overrun: <b class="mono" id="vovr">0</b></p>
     </section>
 
     <section class="w">
-      <h2>Cảm biến MPU6050 · BMP280 · GPS NEO-6M</h2>
+      <h2 data-i="h_sens">Cảm biến MPU6050 · BMP280 · GPS NEO-6M</h2>
       <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
         <div class="t"><b id="gx">–</b><span>Gyro X °/s</span></div>
         <div class="t"><b id="gy">–</b><span>Gyro Y °/s</span></div>
@@ -276,11 +280,11 @@ canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);
     <section class="w">
       <div class="acts" style="justify-content:space-between">
         <div class="acts" style="margin:0">
-          <button class="pri" onclick="applyCfg(false)">Áp dụng vào RAM</button>
-          <label style="display:flex;align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="live"> Áp dụng ngay khi kéo</label>
-          <button class="pri" onclick="applyCfg(true)">Lưu tất cả vào NVS</button>
-          <button onclick="loadCfg(true)">Đọc lại từ FC</button>
-          <button class="dan" onclick="if(confirm('Khôi phục mặc định và xóa NVS?'))sendCmd('reset_nvs')">Mặc định</button>
+          <button class="pri" onclick="applyCfg(false)" data-i="btn_ram">Áp dụng vào RAM</button>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="live"> <span data-i="lbl_live">Áp dụng ngay khi kéo</span></label>
+          <button class="pri" onclick="applyCfg(true)" data-i="btn_nvs">Lưu tất cả vào NVS</button>
+          <button onclick="loadCfg(true)" data-i="btn_readfc">Đọc lại từ FC</button>
+          <button class="dan" onclick="if(confirm(curLang==='en'?'Restore defaults & erase NVS?':'Khôi phục mặc định và xóa NVS?'))sendCmd('reset_nvs')" data-i="btn_def">Mặc định</button>
         </div>
         <span class="chip" id="c_dirty">Đã đồng bộ</span>
       </div>
@@ -466,7 +470,19 @@ const FIELDS={
     ['rc_ex','RC Expo',0,0.8,0.02]
   ]
 };
-let dirty=false,lastSeq=0,lastEvId=0,motorPing=null,liveTimer=null,lastRc=[1500,1500,1000,1500,1000,1000];
+let dirty=false,lastSeq=0,lastEvId=0,motorPing=null,liveTimer=null,lastRc=[1500,1500,1000,1500,1000,1000],curLang='vi',lastTel=null;
+const W_I18N={
+  vi:{st_conning:'Đang kết nối...',st_conn:'Đã kết nối',st_lost:'Mất kết nối Wi-Fi',tab0:'1. Tổng quan & HUD',tab1:'2. Hiệu chuẩn (NVS)',tab2:'3. Tuning PID & TPA',tab3:'4. Motor & Calib ESC',tab4:'5. Blackbox Log',bn_init:'Đang tải dữ liệu từ ESP32-S3...',blk_hint:'Điều kiện ARM: RX SBUS (GPIO17) OK · MPU6050 OK · Ga ≤ 1050 µs · Nghiêng < 25° · Không trong Calib · Gạt CH6 > 1700 µs.',h_ahrs:'Chân trời nhân tạo & Góc bay',h_comp:'La bàn QMC5883P (I2C0 0x2C)',h_mot4:'4 Motor QuadX (PWM 400 Hz)',h_sbus:'Tay cầm SBUS (MC7RE V2 · GPIO17)',lbl_dbrp:'Deadband R/P (µs)',lbl_dby:'Deadband Yaw (µs)',btn_sug:'Gợi ý theo cần nghỉ',btn_ram:'Áp dụng RAM',btn_nvs:'Lưu NVS',h_sens:'Cảm biến MPU6050 · BMP280 · GPS NEO-6M',lbl_live:'Áp dụng ngay khi kéo',btn_readfc:'Đọc lại từ FC',btn_def:'Mặc định',synced:'Đã đồng bộ',unsynced:'Chưa lưu FC/NVS'},
+  en:{st_conning:'Connecting...',st_conn:'Connected',st_lost:'Wi-Fi Disconnected',tab0:'1. Overview & HUD',tab1:'2. Calibration (NVS)',tab2:'3. PID & TPA Tuning',tab3:'4. Motor & ESC Calib',tab4:'5. Blackbox Log',bn_init:'Loading data from ESP32-S3...',blk_hint:'ARM check: SBUS RX (GPIO17) OK · MPU6050 OK · Thr ≤ 1050 µs · Tilt < 25° · Not Calibrating · CH6 > 1700 µs.',h_ahrs:'Artificial Horizon & Attitude',h_comp:'Compass QMC5883P (I2C0 0x2C)',h_mot4:'4 Motors QuadX (PWM 400 Hz)',h_sbus:'SBUS Radio (MC7RE V2 · GPIO17)',lbl_dbrp:'Deadband R/P (µs)',lbl_dby:'Deadband Yaw (µs)',btn_sug:'Suggest Idle DB',btn_ram:'Apply RAM',btn_nvs:'Save NVS',h_sens:'Sensors MPU6050 · BMP280 · GPS NEO-6M',lbl_live:'Apply live while dragging',btn_readfc:'Read from FC',btn_def:'Defaults',synced:'Synced',unsynced:'Unsaved'}
+};
+function wtr(k){return (W_I18N[curLang]&&W_I18N[curLang][k])||W_I18N.vi[k]||k;}
+function setLang(l){
+  curLang=(l==='en')?'en':'vi';document.documentElement.lang=curLang;
+  if($('lang'))$('lang').value=curLang;
+  try{localStorage.setItem('quadx_lang',curLang);}catch(e){}
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=wtr(el.dataset.i);});
+  setDirty(dirty);if(lastTel)updTelem(lastTel);
+}
 
 function toast(msg,bad){
   const t=$('toast');t.textContent=msg;t.className='on'+(bad?' bad':'');
@@ -474,7 +490,7 @@ function toast(msg,bad){
 }
 function setDirty(v){
   dirty=v;const c=$('c_dirty');
-  c.textContent=v?'Chưa lưu FC/NVS':'Đã đồng bộ';
+  c.textContent=v?wtr('unsynced'):wtr('synced');
   c.className='chip '+(v?'warn':'ok');
 }
 function buildControls(){
@@ -653,7 +669,8 @@ function blkStr(m){
 }
 function chip(id,txt,cls){const e=$(id);e.textContent=txt;e.className='chip '+cls;}
 function updTelem(d){
-  $('dot').className='dot on';$('cst').textContent='Đã kết nối';
+  lastTel=d;
+  $('dot').className='dot on';$('cst').textContent=wtr('st_conn');
   chip('c_arm',d.arm?'ARMED':'DISARM',d.arm?'bad':'ok');
   if(d.mode){
     const mReq=d.mode[0],mAct=d.mode[1];
@@ -864,12 +881,13 @@ $('nav').onclick=e=>{
 };
 window.addEventListener('beforeunload',()=>{if(motorPing)navigator.sendBeacon('/api/cmd',new URLSearchParams({cmd:'stop_motors'}));});
 buildControls();buildBars();loadCfg(false);
+try{const sl=localStorage.getItem('quadx_lang');if(sl==='en'||sl==='vi')setLang(sl);else setLang('vi');}catch(e){setLang('vi');}
 async function pollLoop(){
   try{
     const r=await fetch('/api/t',{cache:'no-store'});
     if(r.ok)updTelem(await r.json());
   }catch(e){
-    $('dot').className='dot';$('cst').textContent='Mất kết nối Wi-Fi';
+    $('dot').className='dot';$('cst').textContent=wtr('st_lost');
   }
   setTimeout(pollLoop,85);
 }

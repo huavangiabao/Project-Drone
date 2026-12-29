@@ -59,10 +59,14 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
 <header>
   <h1><b>QuadX</b> Mobile</h1>
   <span class="dot" id="dot"></span>
-  <span class="mono" id="cst" style="font-size:12px">Đang kết nối...</span>
+  <span class="mono" id="cst" style="font-size:12px" data-i="st_conning">Đang kết nối...</span>
   <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
-    <input type="text" id="ip" value="192.168.4.1" size="12" style="padding:4px 7px;font-size:12px">
-    <button class="pri" style="padding:5px 10px;min-height:auto;font-size:12px" onclick="reconnect()">Kết nối lại</button>
+    <input type="text" id="ip" value="192.168.4.1" size="11" style="padding:4px 6px;font-size:12px">
+    <button class="pri" style="padding:5px 9px;min-height:auto;font-size:12px" onclick="reconnect()" data-i="btn_reconn">Kết nối lại</button>
+    <select id="lang" aria-label="Language" onchange="setLang(this.value)" style="padding:4px 5px;font-size:11.5px;min-height:auto">
+      <option value="vi">Tiếng Việt</option>
+      <option value="en">English</option>
+    </select>
   </div>
   <div class="chips">
     <span class="chip" id="c_arm">DISARM</span>
@@ -77,22 +81,22 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
 </header>
 
 <nav id="nav">
-  <button data-t="0" class="on">Tổng quan &amp; Deadband</button>
-  <button data-t="1">Calib NVS</button>
-  <button data-t="2">PID &amp; GPS</button>
-  <button data-t="3">Motor &amp; ESC</button>
+  <button data-t="0" class="on" data-i="tab0">Tổng quan &amp; Deadband</button>
+  <button data-t="1" data-i="tab1">Calib NVS</button>
+  <button data-t="2" data-i="tab2">PID &amp; GPS</button>
+  <button data-t="3" data-i="tab3">Motor &amp; ESC</button>
   <button data-t="4" onclick="loadLogs(false)">Blackbox</button>
-  <button data-t="5" onclick="drawMap()">Map GPS &amp; RTH</button>
+  <button data-t="5" onclick="drawMap()" data-i="tab5">Map GPS &amp; RTH</button>
 </nav>
 
 <main>
   <!-- TAB 1: TONG QUAN -->
   <div class="tab on" id="t0">
-    <div class="banner" id="banner">Kết nối Wi-Fi "QuadX-FC-S3" (12345678) để bắt đầu</div>
-    <p class="hint" id="cors_hint" style="display:none;color:var(--ac2)">Lưu ý: Nếu trình duyệt điện thoại chặn kết nối khi mở file từ Bộ nhớ/Zalo (lỗi CORS/Private Network), hãy mở bằng app local HTTP server (vd: Acode / TrebEdit / Simple HTTP Server).</p>
+    <div class="banner" id="banner" data-i="bn_init">Kết nối Wi-Fi "QuadX-FC-S3" (12345678) để bắt đầu</div>
+    <p class="hint" id="cors_hint" style="display:none;color:var(--ac2)" data-i="cors_hint">Lưu ý: Nếu trình duyệt điện thoại chặn kết nối khi mở file từ Bộ nhớ/Zalo (lỗi CORS/Private Network), hãy mở bằng app local HTTP server (vd: Acode / TrebEdit / Simple HTTP Server).</p>
 
     <section>
-      <h2>Góc bay &amp; La bàn</h2>
+      <h2 data-i="h_ahrs">Góc bay &amp; La bàn</h2>
       <div class="grid2" style="align-items:center">
         <svg viewBox="-100 -100 200 200">
           <defs><clipPath id="cp"><circle r="90"/></clipPath></defs>
@@ -119,37 +123,37 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
         <div class="t"><b id="vp">–</b><span>Pitch °</span></div>
         <div class="t"><b id="vy">–</b><span>Yaw / Hdg</span></div>
       </div>
-      <p class="hint">Mục tiêu R/P: <b class="mono" id="vtgt">–</b> · PID: <b class="mono" id="vpid">–</b> · Từ trường: <b class="mono" id="mut">–</b> µT</p>
+      <p class="hint"><span data-i="lbl_tgt">Mục tiêu R/P:</span> <b class="mono" id="vtgt">–</b> · PID: <b class="mono" id="vpid">–</b> · <span data-i="lbl_magf">Từ trường:</span> <b class="mono" id="mut">–</b> µT</p>
     </section>
 
     <section>
       <h2>GPS, PosHold &amp; RTH (CH5: &lt;1250 Angle · 1500 Pos · &ge;1750 RTH)</h2>
       <div class="tiles">
         <div class="t"><b id="gsat">–</b><span>Sats / HDOP</span></div>
-        <div class="t"><b id="gspd">–</b><span>Tốc độ km/h</span></div>
+        <div class="t"><b id="gspd">–</b><span data-i="lbl_spdkmh">Tốc độ km/h</span></div>
         <div class="t"><b id="balt">–</b><span>Baro m</span></div>
       </div>
-      <p class="hint">Tọa độ: <span class="mono" id="gpos">Chưa có GPS Fix</span></p>
-      <p class="hint">PosHold Δ(N/E): <b class="mono" id="gerr">–</b> · Home: <b class="mono" id="ghome">Chưa có</b> (<b class="mono" id="ghdist">–</b>m / <b class="mono" id="ghbrg">–</b>°)</p>
+      <p class="hint"><span data-i="lbl_coords">Tọa độ:</span> <span class="mono" id="gpos" data-i="gps_nofix">Chưa có GPS Fix</span></p>
+      <p class="hint">PosHold Δ(N/E): <b class="mono" id="gerr">–</b> · Home: <b class="mono" id="ghome" data-i="none">Chưa có</b> (<b class="mono" id="ghdist">–</b>m / <b class="mono" id="ghbrg">–</b>°)</p>
     </section>
 
     <section>
-      <h2>Tay cầm SBUS &amp; Chỉnh Deadband trực tiếp</h2>
+      <h2 data-i="h_sbus">Tay cầm SBUS &amp; Chỉnh Deadband trực tiếp</h2>
       <div id="rcbars"></div>
       <div class="calcard" style="margin-top:8px">
-        <div class="hint mono" id="rc_off">Lệch tâm 1500µs: R: – · P: – · Y: –</div>
-        <div class="row"><label for="db_rp">Deadband R/P (µs)</label><input type="range" id="db_rp_r" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"><input type="number" id="db_rp" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"></div>
-        <div class="row"><label for="db_yaw">Deadband Yaw (µs)</label><input type="range" id="db_yaw_r" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"><input type="number" id="db_yaw" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"></div>
+        <div class="hint mono" id="rc_off" data-i="rc_off_init">Lệch tâm 1500µs: R: – · P: – · Y: –</div>
+        <div class="row"><label for="db_rp" data-i="lbl_dbrp">Deadband R/P (µs)</label><input type="range" id="db_rp_r" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"><input type="number" id="db_rp" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"></div>
+        <div class="row"><label for="db_yaw" data-i="lbl_dby">Deadband Yaw (µs)</label><input type="range" id="db_yaw_r" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"><input type="number" id="db_yaw" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"></div>
         <div class="acts" style="margin-bottom:0">
-          <button onclick="suggestDb()">Gợi ý theo cần nghỉ</button>
-          <button onclick="applyDb(false)">Áp dụng RAM</button>
-          <button class="pri" onclick="applyDb(true)">Lưu NVS</button>
+          <button onclick="suggestDb()" data-i="btn_sug">Gợi ý theo cần nghỉ</button>
+          <button onclick="applyDb(false)" data-i="btn_ram">Áp dụng RAM</button>
+          <button class="pri" onclick="applyDb(true)" data-i="btn_nvs">Lưu NVS</button>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>4 Motor QuadX (PWM 400 Hz)</h2>
+      <h2 data-i="h_mot4">4 Motor QuadX (PWM 400 Hz)</h2>
       <div id="escbars"></div>
       <p class="hint">FL (CW) GPIO7 · FR (CCW) GPIO12 · BL (CCW) GPIO6 · BR (CW) GPIO13 · TPA: <b class="mono" id="vtpa">–</b></p>
     </section>
@@ -158,39 +162,39 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
   <!-- TAB 2: CALIB -->
   <div class="tab" id="t1">
     <section>
-      <h2>Trạng thái Flash NVS</h2>
+      <h2 data-i="h_nvs">Trạng thái Flash NVS</h2>
       <div class="tiles">
         <div class="t"><b id="nv_gy">–</b><span>Gyro</span></div>
-        <div class="t"><b id="nv_lv">–</b><span>Mặt phẳng</span></div>
-        <div class="t"><b id="nv_mg">–</b><span>La bàn</span></div>
+        <div class="t"><b id="nv_lv">–</b><span data-i="lbl_lvl">Mặt phẳng</span></div>
+        <div class="t"><b id="nv_mg">–</b><span data-i="lbl_mag">La bàn</span></div>
       </div>
       <div class="hint mono" id="nv_det">–</div>
     </section>
     <section>
-      <h2>Chuỗi Calib Combo (Gyro → La bàn 30s → Mặt phẳng)</h2>
-      <div class="banner" id="seq_banner">Sẵn sàng</div>
+      <h2 data-i="h_combo">Chuỗi Calib Combo (Gyro → La bàn 30s → Mặt phẳng)</h2>
+      <div class="banner" id="seq_banner" data-i="ready">Sẵn sàng</div>
       <div class="bar"><i id="seq_bar"></i></div>
-      <div class="acts"><button class="pri" onclick="sendCmd('cal_combo')">Chạy Combo NVS</button><button class="dan" onclick="sendCmd('cal_cancel')">Hủy</button></div>
+      <div class="acts"><button class="pri" onclick="sendCmd('cal_combo')" data-i="btn_combo">Chạy Combo NVS</button><button class="dan" onclick="sendCmd('cal_cancel')" data-i="btn_cancel">Hủy</button></div>
     </section>
     <section>
-      <h2>Calib riêng lẻ</h2>
+      <h2 data-i="h_singlecal">Calib riêng lẻ</h2>
       <div class="bar"><i id="gylv_bar"></i></div>
       <div class="acts">
-        <button class="pri" onclick="sendCmd('cal_gyro')">Cân Gyro</button>
-        <button class="pri" onclick="sendCmd('cal_level')">Cân Mặt phẳng</button>
+        <button class="pri" onclick="sendCmd('cal_gyro')" data-i="btn_gyro">Cân Gyro</button>
+        <button class="pri" onclick="sendCmd('cal_level')" data-i="btn_lvl">Cân Mặt phẳng</button>
         <button onclick="sendCmd('zero_yaw')">Zero Yaw</button>
         <button onclick="sendCmd('zero_baro')">Zero Baro</button>
       </div>
       <div class="bar"><i id="mag_bar"></i></div>
-      <p class="hint">La bàn 30s: <b class="mono" id="mag_stat">Chờ</b> · Điểm 3D: <b class="mono" id="mag_pts">0</b></p>
+      <p class="hint"><span data-i="lbl_mag30">La bàn 30s:</span> <b class="mono" id="mag_stat" data-i="wait">Chờ</b> · <span data-i="lbl_pts3d">Điểm 3D:</span> <b class="mono" id="mag_pts">0</b></p>
       <div class="acts">
-        <button class="pri" onclick="sendCmd('cal_mag')">Cân La bàn 30s</button>
-        <select id="m_ori"><option value="0">0: Chuẩn</option><option value="1">1: CW90</option><option value="2">2: CW180</option><option value="3">3: CW270</option><option value="4">4: Flip0</option><option value="5">5: Flip90</option><option value="6">6: Flip180</option><option value="7">7: Flip270</option><option value="8">8: Đảo Y (Mặc định)</option><option value="9">9: Đảo Y CW90</option><option value="10">10: Đảo Y CW180</option><option value="11">11: Đảo Y CW270</option></select>
-        <button onclick="saveOrientNvs()">Lưu hướng</button>
+        <button class="pri" onclick="sendCmd('cal_mag')" data-i="btn_mag">Cân La bàn 30s</button>
+        <select id="m_ori"><option value="0" data-i="o0">0: Chuẩn</option><option value="1">1: CW90</option><option value="2">2: CW180</option><option value="3">3: CW270</option><option value="4">4: Flip0</option><option value="5">5: Flip90</option><option value="6">6: Flip180</option><option value="7">7: Flip270</option><option value="8" data-i="o8">8: Đảo Y (Mặc định)</option><option value="9" data-i="o9">9: Đảo Y CW90</option><option value="10" data-i="o10">10: Đảo Y CW180</option><option value="11" data-i="o11">11: Đảo Y CW270</option></select>
+        <button onclick="saveOrientNvs()" data-i="btn_saveori">Lưu hướng</button>
       </div>
       <div class="acts">
-        <button onclick="scanI2c()">Quét I2C</button>
-        <button class="dan" onclick="if(confirm('Xóa NVS về mặc định?'))sendCmd('reset_nvs')">Xóa NVS</button>
+        <button onclick="scanI2c()" data-i="btn_i2c">Quét I2C</button>
+        <button class="dan" onclick="if(confirm(tr('cfm_nvs')))sendCmd('reset_nvs')" data-i="btn_rstnvs">Xóa NVS</button>
       </div>
       <div class="hint mono" id="i2cres">–</div>
     </section>
@@ -201,31 +205,31 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
     <section>
       <div class="acts" style="justify-content:space-between;margin:0">
         <div class="acts" style="margin:0">
-          <button class="pri" onclick="applyCfg(false)">Áp dụng RAM</button>
-          <button class="pri" onclick="applyCfg(true)">Lưu NVS</button>
-          <button onclick="loadCfg(true)">Đọc FC</button>
+          <button class="pri" onclick="applyCfg(false)" data-i="btn_ram">Áp dụng RAM</button>
+          <button class="pri" onclick="applyCfg(true)" data-i="btn_nvs">Lưu NVS</button>
+          <button onclick="loadCfg(true)" data-i="btn_readfc">Đọc FC</button>
         </div>
-        <span class="chip" id="c_dirty">Đã đồng bộ</span>
+        <span class="chip" id="c_dirty" data-i="synced">Đã đồng bộ</span>
       </div>
     </section>
     <section><h2>Angle PID</h2><div id="grp_ang"></div></section>
     <section><h2>Rate R/P PID</h2><div id="grp_rp"></div></section>
-    <section><h2>Yaw &amp; La bàn</h2><div id="grp_yaw"></div></section>
+    <section><h2 data-i="h_ypid">Yaw &amp; La bàn</h2><div id="grp_yaw"></div></section>
     <section><h2>GPS Position Hold &amp; RTH</h2><div id="grp_pos"></div></section>
-    <section><h2>TPA, Bộ lọc &amp; Deadband</h2><div id="grp_tpa"></div></section>
+    <section><h2 data-i="h_tpa">TPA, Bộ lọc &amp; Deadband</h2><div id="grp_tpa"></div></section>
     <section>
-      <h2>Cấu hình RC &amp; Chiều trục</h2>
+      <h2 data-i="h_rccfg">Cấu hình RC &amp; Chiều trục</h2>
       <div class="grid2">
-        <label>RC Map<select id="rcMap"><option value="0">0: AETR</option><option value="1">1: TAER</option><option value="2">2: TEAR</option><option value="3">3: RETA</option></select></label>
-        <label>SBUS Invert<select id="sbInv"><option value="1">1: Đảo cực</option><option value="0">0: Không</option></select></label>
-        <label>Yaw Hold<select id="yHold"><option value="1">1: Bật</option><option value="0">0: Tắt</option></select></label>
-        <label>Blackbox Hz<select id="bbHz"><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="200">200 Hz</option><option value="400">400 Hz</option></select></label>
-        <label>IMU Roll<select id="is0"><option value="1">+1</option><option value="-1">-1</option></select></label>
-        <label>IMU Pitch<select id="is1"><option value="1">+1</option><option value="-1">-1</option></select></label>
-        <label>IMU Yaw<select id="is2"><option value="1">+1</option><option value="-1">-1</option></select></label>
-        <label>RC Roll<select id="rs0"><option value="1">+1</option><option value="-1">-1</option></select></label>
-        <label>RC Pitch<select id="rs1"><option value="1">+1</option><option value="-1">-1</option></select></label>
-        <label>RC Yaw<select id="rs2"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>RC Map</span><select id="rcMap"><option value="0">0: AETR</option><option value="1">1: TAER</option><option value="2">2: TEAR</option><option value="3">3: RETA</option></select></label>
+        <label><span>SBUS Invert</span><select id="sbInv"><option value="1" data-i="inv1">1: Đảo cực</option><option value="0" data-i="inv0">0: Không</option></select></label>
+        <label><span>Yaw Hold</span><select id="yHold"><option value="1" data-i="on1">1: Bật</option><option value="0" data-i="off0">0: Tắt</option></select></label>
+        <label><span>Blackbox Hz</span><select id="bbHz"><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="200">200 Hz</option><option value="400">400 Hz</option></select></label>
+        <label><span>IMU Roll</span><select id="is0"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>IMU Pitch</span><select id="is1"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>IMU Yaw</span><select id="is2"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>RC Roll</span><select id="rs0"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>RC Pitch</span><select id="rs1"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label><span>RC Yaw</span><select id="rs2"><option value="1">+1</option><option value="-1">-1</option></select></label>
       </div>
     </section>
   </div>
@@ -233,39 +237,39 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
   <!-- TAB 4: MOTOR & ESC -->
   <div class="tab" id="t3">
     <section>
-      <h2>Test Motor (Tháo hết cánh!)</h2>
-      <div class="warnbox"><b>AN TOÀN:</b> Bắt buộc tháo toàn bộ 4 cánh quạt trước khi bấm! Chỉ chạy khi <b>DISARMED</b>, tự tắt sau 3 giây.</div>
-      <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="m_safe" onchange="updMotorUi()"> Đã tháo toàn bộ 4 cánh quạt</label>
-      <div class="row"><label>Ga test (µs)</label><input type="range" id="m_us_r" min="1050" max="1550" step="10" value="1120" oninput="m_us.value=this.value"><input type="number" id="m_us" min="1050" max="1550" step="10" value="1120" oninput="m_us_r.value=this.value"></div>
+      <h2 data-i="h_mtest">Test Motor (Tháo hết cánh!)</h2>
+      <div class="warnbox" data-i="warn_prop"><b>AN TOÀN:</b> Bắt buộc tháo toàn bộ 4 cánh quạt trước khi bấm! Chỉ chạy khi <b>DISARMED</b>, tự tắt sau 3 giây.</div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="m_safe" onchange="updMotorUi()"> <span data-i="chk_prop">Đã tháo toàn bộ 4 cánh quạt</span></label>
+      <div class="row"><label data-i="lbl_mus">Ga test (µs)</label><input type="range" id="m_us_r" min="1050" max="1550" step="10" value="1120" oninput="m_us.value=this.value"><input type="number" id="m_us" min="1050" max="1550" step="10" value="1120" oninput="m_us_r.value=this.value"></div>
       <div class="acts">
         <button id="mt1" disabled onclick="runMotor(1)">FL (CW)</button>
         <button id="mt2" disabled onclick="runMotor(2)">FR (CCW)</button>
         <button id="mt4" disabled onclick="runMotor(4)">BL (CCW)</button>
         <button id="mt8" disabled onclick="runMotor(8)">BR (CW)</button>
-        <button id="mt15" class="pri" disabled onclick="runMotor(15)">Cả 4 Motor</button>
+        <button id="mt15" class="pri" disabled onclick="runMotor(15)" data-i="btn_allm">Cả 4 Motor</button>
         <button class="danfill" onclick="stopMotors()">STOP</button>
       </div>
     </section>
     <section>
-      <h2>Calib hành trình ga ESC (1000 – 2000 µs)</h2>
-      <div class="banner" id="ec_banner">ESC Calib đang tắt</div>
+      <h2 data-i="h_esccal">Calib hành trình ga ESC (1000 – 2000 µs)</h2>
+      <div class="banner" id="ec_banner" data-i="ec_off_bn">ESC Calib đang tắt</div>
       <div class="bar"><i id="ec_bar"></i></div>
       <div class="acts">
-        <button id="ec_auto" class="pri" disabled onclick="sendCmd('esc_cal',{step:'3'})">Auto ESC Cal (8s MAX → 3.5s MIN)</button>
-        <button id="ec_hi" disabled onclick="sendCmd('esc_cal',{step:'1'})">B1: MAX 2000</button>
-        <button id="ec_lo" disabled onclick="sendCmd('esc_cal',{step:'2'})">B2: MIN 1000</button>
-        <button onclick="sendCmd('esc_cal',{step:'0'})">Thoát</button>
+        <button id="ec_auto" class="pri" disabled onclick="sendCmd('esc_cal',{step:'3'})" data-i="btn_ecauto">Auto ESC Cal (8s MAX → 3.5s MIN)</button>
+        <button id="ec_hi" disabled onclick="sendCmd('esc_cal',{step:'1'})" data-i="btn_echi">B1: MAX 2000</button>
+        <button id="ec_lo" disabled onclick="sendCmd('esc_cal',{step:'2'})" data-i="btn_eclo">B2: MIN 1000</button>
+        <button onclick="sendCmd('esc_cal',{step:'0'})" data-i="btn_ecoff">Thoát</button>
       </div>
     </section>
     <section>
-      <h2>Đèn báo hiệu (GPIO10/11/14)</h2>
+      <h2 data-i="h_led">Đèn báo hiệu (GPIO10/11/14)</h2>
       <div class="acts">
         <button class="pri" onclick="sendCmd('nav_led',{step:'0'})">Auto</button>
-        <button onclick="sendCmd('nav_led',{step:'1'})">Test cả 3</button>
-        <button onclick="sendCmd('nav_led',{step:'3'})">Test Strobe</button>
-        <button onclick="sendCmd('nav_led',{step:'2'})">Tắt đèn</button>
+        <button onclick="sendCmd('nav_led',{step:'1'})" data-i="btn_lall">Test cả 3</button>
+        <button onclick="sendCmd('nav_led',{step:'3'})" data-i="btn_lstr">Test Strobe</button>
+        <button onclick="sendCmd('nav_led',{step:'2'})" data-i="btn_loff">Tắt đèn</button>
       </div>
-      <p class="hint">Trước: GPIO10 · Sau: GPIO11 · Strobe/Beacon: GPIO14. Khi ARM tự về Auto; Failsafe nháy cảnh báo khẩn cấp.</p>
+      <p class="hint" data-i="hint_led">Trước: GPIO10 · Sau: GPIO11 · Strobe/Beacon: GPIO14. Khi ARM tự về Auto; Failsafe nháy cảnh báo khẩn cấp.</p>
     </section>
   </div>
 
@@ -274,22 +278,22 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
     <section>
       <h2>Blackbox Logs</h2>
       <div class="tiles">
-        <div class="t"><b id="bb_st">–</b><span>Trạng thái</span></div>
+        <div class="t"><b id="bb_st">–</b><span data-i="lbl_stat">Trạng thái</span></div>
         <div class="t"><b id="bb_ram">–</b><span>RAM</span></div>
         <div class="t"><b id="bb_fs">–</b><span>LittleFS</span></div>
       </div>
       <div class="acts">
-        <button class="pri" onclick="loadLogs(true)">Làm mới</button>
-        <button onclick="dlCsv('ram')">Tải RAM CSV</button>
-        <button class="dan" onclick="if(confirm('Xóa toàn bộ log?'))sendCmd('log_clear').then(()=>loadLogs(false))">Xóa hết</button>
+        <button class="pri" onclick="loadLogs(true)" data-i="btn_ref">Làm mới</button>
+        <button onclick="dlCsv('ram')" data-i="btn_dlram">Tải RAM CSV</button>
+        <button class="dan" onclick="if(confirm(tr('cfm_bb')))sendCmd('log_clear').then(()=>loadLogs(false))" data-i="btn_delall">Xóa hết</button>
       </div>
-      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Hz</th><th>Mẫu</th><th>Giây</th><th>Thao tác</th></tr></thead><tbody id="bb_tb"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Hz</th><th data-i="th_sm">Mẫu</th><th data-i="th_sec">Giây</th><th data-i="th_act">Thao tác</th></tr></thead><tbody id="bb_tb"></tbody></table></div>
     </section>
     <section>
-      <h2>Đồ thị nhanh</h2>
+      <h2 data-i="h_bbchart">Đồ thị nhanh</h2>
       <div class="acts">
         <select id="bb_grp" onchange="drawBbChart()"><option value="att">Roll / Pitch / Target</option><option value="gyro">Gyro</option><option value="pid">PID</option><option value="esc">4 ESC</option></select>
-        <span class="hint mono" id="bb_info">Chưa chọn log</span>
+        <span class="hint mono" id="bb_info" data-i="bb_nofile">Chưa chọn log</span>
       </div>
       <canvas id="bb_cv" width="720" height="240" style="height:240px"></canvas>
     </section>
@@ -298,35 +302,35 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
   <!-- TAB 6: MAP GPS & RTH -->
   <div class="tab" id="t5">
     <section>
-      <h2>Bản đồ GPS &amp; RTH (Tự đồng bộ khi có lại Wi-Fi)</h2>
+      <h2 data-i="h_map">Bản đồ GPS &amp; RTH (Tự đồng bộ khi có lại Wi-Fi)</h2>
       <div class="tiles">
-        <div class="t"><b id="mp_st">Chờ GPS</b><span>Trạng thái</span></div>
-        <div class="t"><b id="mp_dist">–</b><span>Cách Home</span></div>
-        <div class="t"><b id="mp_path">0 m</b><span>Quãng đường / Max</span></div>
+        <div class="t"><b id="mp_st" data-i="mp_wait">Chờ GPS</b><span data-i="lbl_stat">Trạng thái</span></div>
+        <div class="t"><b id="mp_dist">–</b><span data-i="lbl_hdist">Cách Home</span></div>
+        <div class="t"><b id="mp_path">0 m</b><span data-i="lbl_path">Quãng đường / Max</span></div>
       </div>
       <div class="acts">
         <select id="mp_bg" onchange="drawMap()">
-          <option value="off">Offline Radar</option>
-          <option value="sat">Vệ tinh Esri</option>
-          <option value="osm">Bản đồ OSM</option>
+          <option value="off" data-i="bg_off">Offline Radar</option>
+          <option value="sat" data-i="bg_sat">Vệ tinh Esri</option>
+          <option value="osm" data-i="bg_osm">Bản đồ OSM</option>
         </select>
-        <button class="pri" onclick="sendCmd('set_home')">Đặt Home</button>
-        <button onclick="syncTrackFromFc(true)">Đồng bộ Wi-Fi</button>
-        <button onclick="mapFollow='drone';drawMap()">Theo Drone</button>
-        <button onclick="fitMapTrack()">Fit hết</button>
+        <button class="pri" onclick="sendCmd('set_home')" data-i="btn_sethome">Đặt Home</button>
+        <button onclick="syncTrackFromFc(true)" data-i="btn_sync">Đồng bộ Wi-Fi</button>
+        <button onclick="mapFollow='drone';drawMap()" data-i="btn_follow">Theo Drone</button>
+        <button onclick="fitMapTrack()" data-i="btn_fit">Fit hết</button>
         <button onclick="zoomMap(1.35)">+</button>
         <button onclick="zoomMap(1/1.35)">−</button>
-        <button class="dan" onclick="clearMapAll()">Xóa</button>
+        <button class="dan" onclick="clearMapAll()" data-i="btn_del">Xóa</button>
       </div>
       <canvas id="map_cv" width="720" height="400" style="height:360px;touch-action:none"></canvas>
       <div class="acts" style="margin-top:8px">
-        <button onclick="$('mp_csv').click()">Mở .csv xem lại</button>
+        <button onclick="$('mp_csv').click()" data-i="btn_opencsv">Mở .csv xem lại</button>
         <input type="file" id="mp_csv" accept=".csv" style="display:none" onchange="loadCsvFileMap(this)">
-        <button id="mp_live_btn" onclick="exitCsvMap()" style="display:none" class="pri">Quay lại Live</button>
-        <button id="mp_play" onclick="toggleMapPlay()" style="display:none">Phát/Dừng</button>
+        <button id="mp_live_btn" onclick="exitCsvMap()" style="display:none" class="pri" data-i="btn_backlive">Quay lại Live</button>
+        <button id="mp_play" onclick="toggleMapPlay()" style="display:none" data-i="btn_play">Phát/Dừng</button>
         <input type="range" id="mp_scrub" min="0" max="0" value="0" style="flex:1;display:none;accent-color:var(--ac)" oninput="onMapScrub(this.value)">
       </div>
-      <p class="hint mono" id="mp_info">Điểm: <b id="mp_pts">0</b> · Hướng Home: <b id="mp_brg">–</b> · Nguồn: <b id="mp_src">LIVE</b> · Xanh lá=Angle · Xanh dương=PosHold · Cam=RTH</p>
+      <p class="hint mono" id="mp_info"><span data-i="lbl_pts">Điểm:</span> <b id="mp_pts">0</b> · <span data-i="lbl_hbrg">Hướng Home:</span> <b id="mp_brg">–</b> · <span data-i="lbl_src">Nguồn:</span> <b id="mp_src">LIVE</b> · <span data-i="hint_clr">Xanh lá=Angle · Xanh dương=PosHold · Cam=RTH</span></p>
     </section>
   </div>
 </main>
@@ -334,18 +338,115 @@ svg{display:block;width:100%;max-width:190px;margin:auto}
 
 <script>
 const $=id=>document.getElementById(id);
-const FIELDS={
-  ang:[['ar_p','Angle Roll P',0,15,0.05],['ap_p','Angle Pitch P',0,15,0.05],['m_ang','Max Angle °',5,55,1],['m_rt','Max Rate °/s',40,500,5]],
-  rp:[['rp_p','Rate R/P P',0,8,0.02],['rp_i','Rate R/P I',0,5,0.01],['rp_d','Rate R/P D',0,0.2,0.001],['rp_im','Rate Imax',0,150,1]],
-  yaw:[['ya_p','Yaw Angle P',0,12,0.05],['yr_p','Yaw Rate P',0,10,0.02],['yr_i','Yaw Rate I',0,4,0.01],['yr_d','Yaw Rate D',0,0.2,0.001],['m_yrt','Max Yaw °/s',30,360,5],['m_bld','Trộn Mag',0,2,0.05],['m_dec','Lệch từ °',-180,180,0.5]],
-  pos:[['pos_p','Pos P',0.1,3.0,0.05],['pv_p','Vel P',0.5,8.0,0.1],['pv_i','Vel I',0,3.0,0.05],['pv_d','Vel D',0,2.0,0.05],['pm_t','Góc GPS Max °',4,22,0.5],['rth_sp','Tốc độ RTH m/s',1.5,8.0,0.2],['gp_s','Vệ tinh Min',4,12,1],['gp_h','HDOP Max',1.0,6.0,0.1]],
-  tpa:[['tpa_b','TPA Break µs',1050,1950,10],['tpa_r','TPA Rate',0,0.85,0.02],['g_lpf','Gyro LPF Hz',20,180,2],['d_lpf','D LPF Hz',10,120,2],['c_tau','Comp Tau s',0.1,5,0.05],['rc_db','Deadband R/P',0,100,1],['y_db','Deadband Yaw',0,100,1],['rc_ex','RC Expo',0,0.8,0.02]]
+const I18N={
+  vi:{
+    st_conning:'Đang kết nối...',st_conn:'Đã kết nối',st_lost:'Mất kết nối Wi-Fi',btn_reconn:'Kết nối lại',
+    tab0:'Tổng quan & Deadband',tab1:'Calib NVS',tab2:'PID & GPS',tab3:'Motor & ESC',tab5:'Map GPS & RTH',
+    bn_init:'Kết nối Wi-Fi "QuadX-FC-S3" (12345678) để bắt đầu',
+    cors_hint:'Lưu ý: Nếu trình duyệt điện thoại chặn kết nối khi mở file từ Bộ nhớ/Zalo (lỗi CORS/Private Network), hãy mở bằng app local HTTP server (vd: Acode / TrebEdit / Simple HTTP Server).',
+    h_ahrs:'Góc bay & La bàn',lbl_tgt:'Mục tiêu R/P:',lbl_magf:'Từ trường:',lbl_spdkmh:'Tốc độ km/h',lbl_coords:'Tọa độ:',gps_nofix:'Chưa có GPS Fix',none:'Chưa có',
+    h_sbus:'Tay cầm SBUS & Chỉnh Deadband trực tiếp',rc_off_init:'Lệch tâm 1500µs: R: – · P: – · Y: –',
+    lbl_dbrp:'Deadband R/P (µs)',lbl_dby:'Deadband Yaw (µs)',btn_sug:'Gợi ý theo cần nghỉ',btn_ram:'Áp dụng RAM',btn_nvs:'Lưu NVS',
+    h_mot4:'4 Motor QuadX (PWM 400 Hz)',
+    h_nvs:'Trạng thái Flash NVS',lbl_lvl:'Mặt phẳng',lbl_mag:'La bàn',
+    h_combo:'Chuỗi Calib Combo (Gyro → La bàn 30s → Mặt phẳng)',ready:'Sẵn sàng',btn_combo:'Chạy Combo NVS',btn_cancel:'Hủy',
+    h_singlecal:'Calib riêng lẻ',btn_gyro:'Cân Gyro',btn_lvl:'Cân Mặt phẳng',lbl_mag30:'La bàn 30s:',wait:'Chờ',lbl_pts3d:'Điểm 3D:',btn_mag:'Cân La bàn 30s',
+    o0:'0: Chuẩn',o8:'8: Đảo Y (Mặc định)',o9:'9: Đảo Y CW90',o10:'10: Đảo Y CW180',o11:'11: Đảo Y CW270',btn_saveori:'Lưu hướng',
+    btn_i2c:'Quét I2C',btn_rstnvs:'Xóa NVS',cfm_nvs:'Xóa NVS về mặc định?',
+    btn_readfc:'Đọc FC',synced:'Đã đồng bộ',unsynced:'Chưa lưu',
+    h_ypid:'Yaw & La bàn',h_tpa:'TPA, Bộ lọc & Deadband',h_rccfg:'Cấu hình RC & Chiều trục',
+    inv1:'1: Đảo cực',inv0:'0: Không',on1:'1: Bật',off0:'0: Tắt',
+    h_mtest:'Test Motor (Tháo hết cánh!)',warn_prop:'AN TOÀN: Bắt buộc tháo toàn bộ 4 cánh quạt trước khi bấm! Chỉ chạy khi DISARMED, tự tắt sau 3 giây.',
+    chk_prop:'Đã tháo toàn bộ 4 cánh quạt',lbl_mus:'Ga test (µs)',btn_allm:'Cả 4 Motor',
+    h_esccal:'Calib hành trình ga ESC (1000 – 2000 µs)',ec_off_bn:'ESC Calib đang tắt',btn_ecauto:'Auto ESC Cal (8s MAX → 3.5s MIN)',btn_echi:'B1: MAX 2000',btn_eclo:'B2: MIN 1000',btn_ecoff:'Thoát',
+    h_led:'Đèn báo hiệu (GPIO10/11/14)',btn_lall:'Test cả 3',btn_lstr:'Test Strobe',btn_loff:'Tắt đèn',
+    hint_led:'Trước: GPIO10 · Sau: GPIO11 · Strobe/Beacon: GPIO14. Khi ARM tự về Auto; Failsafe nháy cảnh báo khẩn cấp.',
+    lbl_stat:'Trạng thái',btn_ref:'Làm mới',btn_dlram:'Tải RAM CSV',btn_delall:'Xóa hết',cfm_bb:'Xóa toàn bộ log?',
+    th_sm:'Mẫu',th_sec:'Giây',th_act:'Thao tác',h_bbchart:'Đồ thị nhanh',bb_nofile:'Chưa chọn log',
+    h_map:'Bản đồ GPS & RTH (Tự đồng bộ khi có lại Wi-Fi)',mp_wait:'Chờ GPS',lbl_hdist:'Cách Home',lbl_path:'Quãng đường / Max',
+    bg_off:'Offline Radar',bg_sat:'Vệ tinh Esri',bg_osm:'Bản đồ OSM',btn_sethome:'Đặt Home',btn_sync:'Đồng bộ Wi-Fi',btn_follow:'Theo Drone',btn_fit:'Fit hết',btn_del:'Xóa',
+    btn_opencsv:'Mở .csv xem lại',btn_backlive:'Quay lại Live',btn_play:'Phát/Dừng',
+    lbl_pts:'Điểm:',lbl_hbrg:'Hướng Home:',lbl_src:'Nguồn:',hint_clr:'Xanh lá=Angle · Xanh dương=PosHold · Cam=RTH',
+    f_mbld:'Trộn Mag',f_mdec:'Lệch từ °',f_pmt:'Góc GPS Max °',f_rthsp:'Tốc độ RTH m/s',f_gps:'Vệ tinh Min',rc_thr:'Ga',
+    nvs_ok:'NVS OK',nvs_no:'CHƯA',cfg_read:'Đã đọc cấu hình FC',cfg_err:'Lỗi đọc cấu hình',cfg_send_err:'Lỗi gửi cấu hình',no_esp:'Không kết nối được tới ESP32',
+    m_wait_rth:'CHỜ RTH',m_wait_gps:'CHỜ GPS',m_rth:'RTH HOME',gps_wait:'CHỜ',gps_no:'KHÔNG',
+    fs_msg:'FAILSAFE: Mất RX!',arm_msg:'ĐANG ARMED',blk_msg:'KHÓA ARM',disarm_msg:'DISARMED · SẴN SÀNG ARM',
+    hm_arr:'ĐÃ TỚI HOME',hm_lock:'ĐÃ KHÓA',mag_run:'Đang thu',
+    bb_rec:'ĐANG GHI',bb_sav:'ĐANG LƯU',bb_rdy:'SẴN SÀNG',bb_err:'Lỗi',bb_none:'Chưa có log',
+    btn_chart:'Đồ thị',mp_waitfix:'Chờ GPS Fix hoặc mở file .csv...',mp_rth_arr:'RTH: TỚI HOME',mp_rth_go:'RTH: ĐANG VỀ',mp_hm_ok:'Khóa Home'
+  },
+  en:{
+    st_conning:'Connecting...',st_conn:'Connected',st_lost:'Wi-Fi Disconnected',btn_reconn:'Reconnect',
+    tab0:'Overview & Deadband',tab1:'Calib NVS',tab2:'PID & GPS',tab3:'Motor & ESC',tab5:'GPS Map & RTH',
+    bn_init:'Connect to Wi-Fi "QuadX-FC-S3" (12345678) to begin',
+    cors_hint:'Note: If your mobile browser blocks HTTP requests when opened from local storage/chat apps (CORS/Private Network), open via a local HTTP server app (e.g. Acode / TrebEdit / Simple HTTP Server).',
+    h_ahrs:'Attitude & Compass',lbl_tgt:'Target R/P:',lbl_magf:'Mag Field:',lbl_spdkmh:'Speed km/h',lbl_coords:'Coords:',gps_nofix:'No GPS Fix',none:'None',
+    h_sbus:'SBUS Radio & Live Deadband',rc_off_init:'Center offset 1500µs: R: – · P: – · Y: –',
+    lbl_dbrp:'Deadband R/P (µs)',lbl_dby:'Deadband Yaw (µs)',btn_sug:'Suggest Idle DB',btn_ram:'Apply RAM',btn_nvs:'Save NVS',
+    h_mot4:'4 Motors QuadX (PWM 400 Hz)',
+    h_nvs:'Flash NVS Status',lbl_lvl:'Level',lbl_mag:'Compass',
+    h_combo:'Combo Calib (Gyro → Compass 30s → Level)',ready:'Ready',btn_combo:'Run Combo NVS',btn_cancel:'Cancel',
+    h_singlecal:'Individual Calib',btn_gyro:'Calib Gyro',btn_lvl:'Calib Level',lbl_mag30:'Compass 30s:',wait:'Idle',lbl_pts3d:'3D Points:',btn_mag:'Calib Compass 30s',
+    o0:'0: Normal',o8:'8: Flip Y (Default)',o9:'9: Flip Y CW90',o10:'10: Flip Y CW180',o11:'11: Flip Y CW270',btn_saveori:'Save Orient',
+    btn_i2c:'Scan I2C',btn_rstnvs:'Erase NVS',cfm_nvs:'Erase NVS & restore defaults?',
+    btn_readfc:'Read FC',synced:'Synced',unsynced:'Unsaved',
+    h_ypid:'Yaw & Compass',h_tpa:'TPA, Filters & Deadband',h_rccfg:'RC Setup & Axis Signs',
+    inv1:'1: Inverted',inv0:'0: Normal',on1:'1: Enabled',off0:'0: Disabled',
+    h_mtest:'Motor Test (Props Removed!)',warn_prop:'SAFETY: Remove all 4 propellers first! Runs only when DISARMED, auto-stops after 3s.',
+    chk_prop:'All 4 propellers removed',lbl_mus:'Test Throttle (µs)',btn_allm:'All 4 Motors',
+    h_esccal:'ESC Throttle Range Calib (1000 – 2000 µs)',ec_off_bn:'ESC Calib Idle',btn_ecauto:'Auto ESC Cal (8s MAX → 3.5s MIN)',btn_echi:'S1: MAX 2000',btn_eclo:'S2: MIN 1000',btn_ecoff:'Exit',
+    h_led:'Nav LEDs (GPIO10/11/14)',btn_lall:'Test All 3',btn_lstr:'Test Strobe',btn_loff:'LEDs Off',
+    hint_led:'Front: GPIO10 · Rear: GPIO11 · Strobe/Beacon: GPIO14. Auto-resumes on ARM; Failsafe fast blink.',
+    lbl_stat:'Status',btn_ref:'Refresh',btn_dlram:'Download RAM CSV',btn_delall:'Delete All',cfm_bb:'Delete all logs?',
+    th_sm:'Samples',th_sec:'Sec',th_act:'Actions',h_bbchart:'Quick Chart',bb_nofile:'No log selected',
+    h_map:'GPS Map & RTH (Auto-sync on Wi-Fi reconnect)',mp_wait:'Wait GPS',lbl_hdist:'Home Dist',lbl_path:'Path / Max',
+    bg_off:'Offline Radar',bg_sat:'Esri Satellite',bg_osm:'OSM Map',btn_sethome:'Set Home',btn_sync:'Sync Wi-Fi',btn_follow:'Follow Drone',btn_fit:'Fit Track',btn_del:'Del',
+    btn_opencsv:'Open .csv Replay',btn_backlive:'Back to Live',btn_play:'Play/Pause',
+    lbl_pts:'Pts:',lbl_hbrg:'Home Bearing:',lbl_src:'Source:',hint_clr:'Green=Angle · Blue=PosHold · Amber=RTH',
+    f_mbld:'Mag Blend',f_mdec:'Mag Decl °',f_pmt:'GPS Max Tilt °',f_rthsp:'RTH Speed m/s',f_gps:'Min Sats',rc_thr:'Thr',
+    nvs_ok:'NVS OK',nvs_no:'UNSET',cfg_read:'FC config loaded',cfg_err:'Config read error',cfg_send_err:'Config send error',no_esp:'Cannot reach ESP32',
+    m_wait_rth:'WAIT RTH',m_wait_gps:'WAIT GPS',m_rth:'RTH HOME',gps_wait:'WAIT',gps_no:'NO',
+    fs_msg:'FAILSAFE: RX Lost!',arm_msg:'ARMED',blk_msg:'ARM BLOCKED',disarm_msg:'DISARMED · READY TO ARM',
+    hm_arr:'HOME ARRIVED',hm_lock:'LOCKED',mag_run:'Sampling',
+    bb_rec:'RECORDING',bb_sav:'SAVING',bb_rdy:'READY',bb_err:'Error',bb_none:'No logs yet',
+    btn_chart:'Chart',mp_waitfix:'Waiting for GPS Fix or open .csv file...',mp_rth_arr:'RTH: HOME',mp_rth_go:'RTH: RETURNING',mp_hm_ok:'Home Locked'
+  }
 };
+let curLang='vi',lastTel=null,lastLogsObj=null,dirty=false;
+function tr(k){return (I18N[curLang]&&I18N[curLang][k])||I18N.vi[k]||k;}
+function getFieldList(){
+  return {
+    ang:[['ar_p','Angle Roll P',0,15,0.05],['ap_p','Angle Pitch P',0,15,0.05],['m_ang','Max Angle °',5,55,1],['m_rt','Max Rate °/s',40,500,5]],
+    rp:[['rp_p','Rate R/P P',0,8,0.02],['rp_i','Rate R/P I',0,5,0.01],['rp_d','Rate R/P D',0,0.2,0.001],['rp_im','Rate Imax',0,150,1]],
+    yaw:[['ya_p','Yaw Angle P',0,12,0.05],['yr_p','Yaw Rate P',0,10,0.02],['yr_i','Yaw Rate I',0,4,0.01],['yr_d','Yaw Rate D',0,0.2,0.001],['m_yrt','Max Yaw °/s',30,360,5],['m_bld',tr('f_mbld'),0,2,0.05],['m_dec',tr('f_mdec'),-180,180,0.5]],
+    pos:[['pos_p','Pos P',0.1,3.0,0.05],['pv_p','Vel P',0.5,8.0,0.1],['pv_i','Vel I',0,3.0,0.05],['pv_d','Vel D',0,2.0,0.05],['pm_t',tr('f_pmt'),4,22,0.5],['rth_sp',tr('f_rthsp'),1.5,8.0,0.2],['gp_s',tr('f_gps'),4,12,1],['gp_h','HDOP Max',1.0,6.0,0.1]],
+    tpa:[['tpa_b','TPA Break µs',1050,1950,10],['tpa_r','TPA Rate',0,0.85,0.02],['g_lpf','Gyro LPF Hz',20,180,2],['d_lpf','D LPF Hz',10,120,2],['c_tau','Comp Tau s',0.1,5,0.05],['rc_db','Deadband R/P',0,100,1],['y_db','Deadband Yaw',0,100,1],['rc_ex','RC Expo',0,0.8,0.02]]
+  };
+}
+const FIELDS=getFieldList();
+function setLang(l){
+  curLang=(l==='en')?'en':'vi';
+  document.documentElement.lang=curLang;
+  if($('lang'))$('lang').value=curLang;
+  try{localStorage.setItem('quadx_lang',curLang);}catch(e){}
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.dataset.i;
+    if(k==='warn_prop'){el.innerHTML=curLang==='en'?'<b>SAFETY:</b> Remove all 4 propellers first! Runs only when <b>DISARMED</b>, auto-stops after 3s.':'<b>AN TOÀN:</b> Bắt buộc tháo toàn bộ 4 cánh quạt trước khi bấm! Chỉ chạy khi <b>DISARMED</b>, tự tắt sau 3 giây.';}
+    else el.textContent=tr(k);
+  });
+  const fl=getFieldList();
+  for(const list of Object.values(fl))for(const [k,lbl] of list){const r=$('row_'+k);if(r&&r.firstChild)r.firstChild.textContent=lbl;}
+  const r2=$('rcbars').children[2];if(r2&&r2.firstChild)r2.firstChild.textContent=tr('rc_thr');
+  setDirty(dirty);
+  if(lastTel)upd(lastTel);
+  if(lastLogsObj)renderLogs(lastLogsObj);
+  drawMap();
+}
 let lastRc=[1500,1500,1000,1500,1000,1000],lastSeq=0,lastEvId=0,motorPing=null,bbParsed=null,failCnt=0,pollTm=null;
 function base(){return 'http://'+$('ip').value.trim();}
 function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2600);}
 function chip(id,txt,cls){const e=$(id);e.textContent=txt;e.className='chip '+cls;}
-function setDirty(v){const c=$('c_dirty');c.textContent=v?'Chưa lưu':'Đã đồng bộ';c.className='chip '+(v?'warn':'ok');}
+function setDirty(v){dirty=v;const c=$('c_dirty');c.textContent=v?tr('unsynced'):tr('synced');c.className='chip '+(v?'warn':'ok');}
 
 function buildControls(){
   for(const [grp,list] of Object.entries(FIELDS)){
@@ -359,7 +460,7 @@ function buildControls(){
     }
   }
   ['rcMap','sbInv','yHold','is0','is1','is2','rs0','rs1','rs2','bbHz'].forEach(id=>$(id).onchange=()=>setDirty(true));
-  $('rcbars').innerHTML=['Roll','Pitch','Ga','Yaw','CH5','CH6'].map((n,i)=>`<div class="rxbar"><span>${n}</span><div class="rxtrk"><div class="rxmid"></div><div class="rxfill" id="rcf${i}"></div></div><span class="mono" id="rcv${i}">1500</span></div>`).join('');
+  $('rcbars').innerHTML=['Roll','Pitch',tr('rc_thr'),'Yaw','CH5','CH6'].map((n,i)=>`<div class="rxbar"><span>${n}</span><div class="rxtrk"><div class="rxmid"></div><div class="rxfill" id="rcf${i}"></div></div><span class="mono" id="rcv${i}">1500</span></div>`).join('');
   $('escbars').innerHTML=['FL CW','FR CCW','BL CCW','BR CW'].map((n,i)=>`<div class="rxbar"><span>${n}</span><div class="rxtrk"><div class="rxfill m" id="escf${i}"></div></div><span class="mono" id="escv${i}">1000</span></div>`).join('');
 }
 function setFieldVal(k,v){const e=$(k),r=$(k+'_r');if(!e||!r)return;e.value=v;r.value=v;if(k==='rc_db'&&$('db_rp')){$('db_rp').value=v;$('db_rp_r').value=v;}if(k==='y_db'&&$('db_yaw')){$('db_yaw').value=v;$('db_yaw_r').value=v;}$('row_'+k).classList.remove('dirty');}
@@ -367,11 +468,11 @@ function syncDb(k,v){setFieldVal(k,v);$('row_'+k).classList.add('dirty');setDirt
 function suggestDb(){
   const dR=Math.abs(lastRc[0]-1500),dP=Math.abs(lastRc[1]-1500),dY=Math.abs(lastRc[3]-1500);
   const sRp=Math.min(100,Math.max(8,Math.max(dR,dP)+6)),sY=Math.min(100,Math.max(10,dY+6));
-  syncDb('rc_db',sRp);syncDb('y_db',sY);toast(`Gợi ý: R/P=${sRp}µs, Yaw=${sY}µs`);
+  syncDb('rc_db',sRp);syncDb('y_db',sY);toast(`${curLang==='en'?'Suggest':'Gợi ý'}: R/P=${sRp}µs, Yaw=${sY}µs`);
 }
 async function applyDb(saveNvs){
   const p=new URLSearchParams({rc_db:$('db_rp').value,y_db:$('db_yaw').value});if(saveNvs)p.set('save','1');
-  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast('Không kết nối được tới ESP32',true);}
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast(tr('no_esp'),true);}
 }
 async function loadCfg(notify){
   try{
@@ -384,10 +485,10 @@ async function loadCfg(notify){
     if(c.pos){setFieldVal('pos_p',c.pos[0]);setFieldVal('pv_p',c.pos[1]);setFieldVal('pv_i',c.pos[2]);setFieldVal('pv_d',c.pos[3]);setFieldVal('pm_t',c.pos[4]);setFieldVal('gp_s',c.pos[5]);setFieldVal('gp_h',c.pos[6]);if(c.pos.length>7)setFieldVal('rth_sp',c.pos[7]);}
     $('rcMap').value=String(c.rx[0]);$('sbInv').value=String(c.rx[1]);$('is0').value=String(c.rx[2]);$('is1').value=String(c.rx[3]);$('is2').value=String(c.rx[4]);$('rs0').value=String(c.rx[5]);$('rs1').value=String(c.rx[6]);$('rs2').value=String(c.rx[7]);
     if(c.bbHz)$('bbHz').value=String(c.bbHz);
-    $('nv_gy').textContent=c.cal[0]?'NVS OK':'CHƯA';$('nv_lv').textContent=c.cal[4]?'NVS OK':'CHƯA';$('nv_mg').textContent=c.cal[7]?'NVS OK':'CHƯA';
+    $('nv_gy').textContent=c.cal[0]?tr('nvs_ok'):tr('nvs_no');$('nv_lv').textContent=c.cal[4]?tr('nvs_ok'):tr('nvs_no');$('nv_mg').textContent=c.cal[7]?tr('nvs_ok'):tr('nvs_no');
     $('nv_det').textContent=`Gyro:[${c.cal[1].toFixed(2)},${c.cal[2].toFixed(2)},${c.cal[3].toFixed(2)}] Lvl:[${c.cal[5].toFixed(2)},${c.cal[6].toFixed(2)}] MagOff:[${c.cal[8].toFixed(0)},${c.cal[9].toFixed(0)},${c.cal[10].toFixed(0)}]`;
-    setDirty(false);if(notify)toast('Đã đọc cấu hình FC');
-  }catch(e){if(notify)toast('Lỗi đọc cấu hình',true);}
+    setDirty(false);if(notify)toast(tr('cfg_read'));
+  }catch(e){if(notify)toast(tr('cfg_err'),true);}
 }
 async function applyCfg(saveNvs){
   const p=new URLSearchParams();
@@ -396,26 +497,30 @@ async function applyCfg(saveNvs){
   p.set('is0',$('is0').value);p.set('is1',$('is1').value);p.set('is2',$('is2').value);
   p.set('rs0',$('rs0').value);p.set('rs1',$('rs1').value);p.set('rs2',$('rs2').value);p.set('bb_hz',$('bbHz').value);
   if(saveNvs)p.set('save','1');
-  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast('Lỗi gửi cấu hình',true);}
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast(tr('cfg_send_err'),true);}
 }
 async function saveOrientNvs(){
-  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:new URLSearchParams({m_ori:$('m_ori').value,save:'1'})});const j=await r.json();toast(j.msg,!j.ok);loadCfg(false);}catch(e){toast('Lỗi lưu hướng',true);}
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:new URLSearchParams({m_ori:$('m_ori').value,save:'1'})});const j=await r.json();toast(j.msg,!j.ok);loadCfg(false);}catch(e){toast(tr('cfg_send_err'),true);}
 }
 async function sendCmd(cmd,extra){
   const p=new URLSearchParams({cmd});if(extra)for(const [k,v] of Object.entries(extra))p.set(k,v);
-  try{const r=await fetch(base()+'/api/cmd',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(cmd==='reset_nvs')loadCfg(false);}catch(e){toast('Lỗi gửi lệnh',true);}
+  try{const r=await fetch(base()+'/api/cmd',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(cmd==='reset_nvs')loadCfg(false);}catch(e){toast(tr('cfg_send_err'),true);}
 }
-async function scanI2c(){try{const r=await fetch(base()+'/api/i2c');const j=await r.json();$('i2cres').textContent=`I2C0:[${j.i2c0.join(',')}] I2C1:[${j.i2c1.join(',')}]`;}catch(e){toast('Lỗi I2C',true);}}
+async function scanI2c(){try{const r=await fetch(base()+'/api/i2c');const j=await r.json();$('i2cres').textContent=`I2C0:[${j.i2c0.join(',')}] I2C1:[${j.i2c1.join(',')}]`;}catch(e){toast('I2C error',true);}}
 function updMotorUi(){const ok=$('m_safe').checked;[1,2,4,8,15].forEach(m=>$('mt'+m).disabled=!ok);['ec_auto','ec_hi','ec_lo'].forEach(id=>$(id).disabled=!ok);if(!ok)stopMotors();}
 function runMotor(mask){if(!$('m_safe').checked)return;const us=$('m_us').value;clearInterval(motorPing);sendCmd('motor_test',{mask:String(mask),us:String(us)});motorPing=setInterval(()=>sendCmd('motor_test',{mask:String(mask),us:String(us)}),1200);}
 function stopMotors(){clearInterval(motorPing);motorPing=null;sendCmd('stop_motors');}
+function renderLogs(j){
+  lastLogsObj=j;
+  $('bb_st').textContent=j.rec?tr('bb_rec'):(j.saving?tr('bb_sav'):tr('bb_rdy'));
+  $('bb_ram').textContent=`${j.ramCnt}/${j.ramCap}`;$('bb_fs').textContent=j.fs?`${j.usedKb}/${j.totKb}KB`:tr('bb_err');
+  $('bb_tb').innerHTML=(j.files&&j.files.length)?j.files.map(f=>`<tr><td class="mono">#${f.id}</td><td class="mono">${f.hz}</td><td class="mono">${f.n}</td><td class="mono">${(f.dur/1000).toFixed(1)}</td><td><button onclick="previewLog(${f.id},false)">${tr('btn_chart')}</button> <button onclick="previewLog(${f.id},true)">Map</button> <button class="pri" onclick="dlCsv(${f.id})">CSV</button> <button class="dan" onclick="if(confirm('${tr('btn_del')}?'))sendCmd('log_del',{id:String(${f.id})}).then(()=>loadLogs(false))">${tr('btn_del')}</button></td></tr>`).join(''):`<tr><td colspan="5" class="hint">${tr('bb_none')}</td></tr>`;
+}
 async function loadLogs(notify){
   try{
     const r=await fetch(base()+'/api/logs',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    $('bb_st').textContent=j.rec?'ĐANG GHI':(j.saving?'ĐANG LƯU':'SẴN SÀNG');
-    $('bb_ram').textContent=`${j.ramCnt}/${j.ramCap}`;$('bb_fs').textContent=j.fs?`${j.usedKb}/${j.totKb}KB`:'Lỗi';
-    $('bb_tb').innerHTML=(j.files&&j.files.length)?j.files.map(f=>`<tr><td class="mono">#${f.id}</td><td class="mono">${f.hz}</td><td class="mono">${f.n}</td><td class="mono">${(f.dur/1000).toFixed(1)}</td><td><button onclick="previewLog(${f.id},false)">Đồ thị</button> <button onclick="previewLog(${f.id},true)">Map</button> <button class="pri" onclick="dlCsv(${f.id})">CSV</button> <button class="dan" onclick="if(confirm('Xóa?'))sendCmd('log_del',{id:String(${f.id})}).then(()=>loadLogs(false))">Xóa</button></td></tr>`).join(''):'<tr><td colspan="5" class="hint">Chưa có log</td></tr>';
-    if(notify)toast('Đã cập nhật log');
+    renderLogs(j);
+    if(notify)toast(curLang==='en'?'Logs updated':'Đã cập nhật log');
   }catch(e){}
 }
 function dlCsv(id){window.open(base()+'/api/log.csv?id='+id,'_blank');}
@@ -424,9 +529,9 @@ async function previewLog(id,toMap){
     const r=await fetch(base()+'/api/log.csv?id='+id);const txt=await r.text();
     const lines=txt.split(/\r?\n/).filter(l=>l&&!l.startsWith('#'));if(lines.length<2)return;
     const hdr=lines[0].split(','),rows=[];for(let i=1;i<lines.length;++i){const c=lines[i].split(',').map(Number);if(c.length>=hdr.length)rows.push(c);}
-    bbParsed={id,hdr,rows};$('bb_info').textContent=`#${id} · ${rows.length} mẫu`;drawBbChart();
+    bbParsed={id,hdr,rows};$('bb_info').textContent=`#${id} · ${rows.length} pts`;drawBbChart();
     if(toMap)loadBbParsedToMap();
-  }catch(e){toast('Lỗi tải đồ thị',true);}
+  }catch(e){toast(curLang==='en'?'Chart load error':'Lỗi tải đồ thị',true);}
 }
 function drawBbChart(){
   if(!bbParsed||bbParsed.rows.length<2)return;
@@ -439,21 +544,22 @@ function drawBbChart(){
   series.forEach(([c,clr],si)=>{const ci=idxMap[c];if(ci===undefined)return;ctx.strokeStyle=clr;ctx.lineWidth=1.7;ctx.beginPath();for(let i=0;i<N;++i){const x=10+(W-20)*i/(N-1),y=(H-12)-(H-26)*(bbParsed.rows[i][ci]-mn)/(mx-mn);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.fillStyle=clr;ctx.font='11px monospace';ctx.fillText(c,12+si*95,14);});
 }
 function upd(d){
+  lastTel=d;
   failCnt=0;$('cors_hint').style.display='none';
-  $('dot').className='dot on';$('cst').textContent=`Đã kết nối (${d.hz.toFixed(0)} Hz)`;
+  $('dot').className='dot on';$('cst').textContent=`${tr('st_conn')} (${d.hz.toFixed(0)} Hz)`;
   chip('c_arm',d.arm?'ARMED':'DISARM',d.arm?'bad':'ok');
-  if(d.mode){const mReq=d.mode[0],mAct=d.mode[1];const mTxt=mAct===2?'RTH HOME':(mAct===1?'GPS HOLD':(mReq===2?'CHỜ RTH':(mReq===1?'CHỜ GPS':'ANGLE')));chip('c_mode',mTxt,mAct===2?'bad':(mAct===1?'ok':(mReq>0?'warn':'')));}
+  if(d.mode){const mReq=d.mode[0],mAct=d.mode[1];const mTxt=mAct===2?tr('m_rth'):(mAct===1?'GPS HOLD':(mReq===2?tr('m_wait_rth'):(mReq===1?tr('m_wait_gps'):'ANGLE')));chip('c_mode',mTxt,mAct===2?'bad':(mAct===1?'ok':(mReq>0?'warn':'')));}
   chip('c_rx',d.ok[0]?'RX OK':'RX NO',d.ok[0]?'ok':'bad');
   chip('c_mpu',d.ok[1]?'MPU':'MPU ERR',d.ok[1]?'ok':'bad');
   chip('c_mag',d.ok[2]?'QMC':'QMC ERR',d.ok[2]?'ok':'bad');
-  chip('c_gps',d.ok[5]?`GPS ${d.gps[0]}`:(d.ok[4]?'WAIT':'NO'),d.ok[5]?'ok':(d.ok[4]?'warn':'bad'));
+  chip('c_gps',d.ok[5]?`GPS ${d.gps[0]}`:(d.ok[4]?tr('gps_wait'):tr('gps_no')),d.ok[5]?'ok':(d.ok[4]?'warn':'bad'));
   chip('c_nvs',`NVS ${d.nv[0]+d.nv[1]+d.nv[2]}/3`,(d.nv[0]&&d.nv[1]&&d.nv[2])?'ok':'warn');
   chip('c_hz',`${d.hz.toFixed(0)}Hz`,d.hz>=350?'ok':'warn');
   const bn=$('banner');
-  if(d.fs===1){bn.textContent='FAILSAFE: Mất RX!';bn.className='banner bad';}
-  else if(d.arm){bn.textContent='ĐANG ARMED';bn.className='banner bad';}
-  else if(d.blk){bn.textContent='KHÓA ARM (mask=0x'+d.blk.toString(16)+')';bn.className='banner warn';}
-  else{bn.textContent='DISARMED · SẴN SÀNG ARM';bn.className='banner';}
+  if(d.fs===1){bn.textContent=tr('fs_msg');bn.className='banner bad';}
+  else if(d.arm){bn.textContent=tr('arm_msg');bn.className='banner bad';}
+  else if(d.blk){bn.textContent=`${tr('blk_msg')} (mask=0x${d.blk.toString(16)})`;bn.className='banner warn';}
+  else{bn.textContent=tr('disarm_msg');bn.className='banner';}
 
   $('hzg').setAttribute('transform',`rotate(${(-d.att[0]).toFixed(1)}) translate(0,${(d.att[1]*2.2).toFixed(1)})`);
   const hdg=((d.mag[0]%360)+360)%360;$('rose').setAttribute('transform',`rotate(${(-hdg).toFixed(1)},100,100)`);
@@ -461,29 +567,29 @@ function upd(d){
   $('vtgt').textContent=`${d.tgt[0].toFixed(1)}/${d.tgt[1].toFixed(1)}`;$('vpid').textContent=`${d.pid[0].toFixed(0)}/${d.pid[1].toFixed(0)}/${d.pid[2].toFixed(0)}`;
   $('mut').textContent=Math.hypot(d.mag[1],d.mag[2],d.mag[3]).toFixed(1);
   $('gsat').textContent=`${d.gps[0]}/${d.gps[1]} H:${d.gps[2].toFixed(1)}`;$('gspd').textContent=d.gps[6].toFixed(1);$('balt').textContent=d.baro[0].toFixed(2);
-  $('gpos').textContent=d.ok[5]?`${d.gps[3].toFixed(6)}, ${d.gps[4].toFixed(6)}`:'Chưa có GPS Fix';
+  $('gpos').textContent=d.ok[5]?`${d.gps[3].toFixed(6)}, ${d.gps[4].toFixed(6)}`:tr('gps_nofix');
   if(d.pos)$('gerr').textContent=`${d.pos[0].toFixed(1)} / ${d.pos[1].toFixed(1)} (v:${Math.hypot(d.pos[2],d.pos[3]).toFixed(1)}m/s)`;
-  if(d.hm&&$('ghome')){$('ghome').textContent=d.hm[0]?(d.hm[5]?'ĐÃ TỚI HOME':'ĐÃ KHÓA'):'Chưa có';$('ghdist').textContent=d.hm[0]?d.hm[3].toFixed(1):'–';$('ghbrg').textContent=d.hm[0]?d.hm[4].toFixed(0):'–';}
+  if(d.hm&&$('ghome')){$('ghome').textContent=d.hm[0]?(d.hm[5]?tr('hm_arr'):tr('hm_lock')):tr('none');$('ghdist').textContent=d.hm[0]?d.hm[3].toFixed(1):'–';$('ghbrg').textContent=d.hm[0]?d.hm[4].toFixed(0):'–';}
   updMapLive(d);
 
   lastRc=d.rc.slice();
   for(let i=0;i<6;++i){$('rcv'+i).textContent=d.rc[i];$('rcf'+i).style.width=Math.max(0,Math.min(100,(d.rc[i]-1000)/10)).toFixed(1)+'%';}
   const dR=d.rc[0]-1500,dP=d.rc[1]-1500,dY=d.rc[3]-1500,sg=v=>(v>=0?'+':'')+v;
   const sugRp=Math.min(100,Math.max(8,Math.max(Math.abs(dR),Math.abs(dP))+6)),sugY=Math.min(100,Math.max(10,Math.abs(dY)+6));
-  $('rc_off').textContent=`Lệch 1500µs: R:${sg(dR)} · P:${sg(dP)} · Y:${sg(dY)} (Gợi ý DB: R/P≥${sugRp}, Y≥${sugY})`;
+  $('rc_off').textContent=`${curLang==='en'?'Offset 1500µs':'Lệch 1500µs'}: R:${sg(dR)} · P:${sg(dP)} · Y:${sg(dY)} (${curLang==='en'?'Suggest DB':'Gợi ý DB'}: R/P≥${sugRp}, Y≥${sugY})`;
   for(let i=0;i<4;++i){$('escv'+i).textContent=d.esc[i];$('escf'+i).style.width=Math.max(0,Math.min(100,(d.esc[i]-1000)/10)).toFixed(1)+'%';}
   $('vtpa').textContent=d.tpa.toFixed(2);
 
   const [seq,gyRun,gyPct,lvRun,lvPct,mgRun,mgPct,mgPts]=d.cal;
   $('seq_bar').style.width=(seq===1?Math.round(gyPct*0.15):seq>=2&&seq<=5?15+Math.round(mgPct*0.7):seq>=6&&seq<=7?85+Math.round(lvPct*0.15):seq===8?100:0)+'%';
-  $('gylv_bar').style.width=(gyRun?gyPct:(lvRun?lvPct:0))+'%';$('mag_bar').style.width=(mgRun?mgPct:0)+'%';$('mag_pts').textContent=mgPts;$('mag_stat').textContent=mgRun?`Đang thu (${mgPct}%)`:'Chờ';
-  if(d.ec){const [es,erem]=d.ec,eb=$('ec_banner'),ebar=$('ec_bar');if(es===1){eb.textContent='B1: MAX 2000 µs';eb.className='banner bad';ebar.style.width='100%';}else if(es===2){eb.textContent='B2: MIN 1000 µs';eb.className='banner warn';ebar.style.width='100%';}else if(es===3){eb.textContent=`AUTO MAX ${(erem/1000).toFixed(1)}s`;eb.className='banner bad';}else if(es===4){eb.textContent=`AUTO MIN ${(erem/1000).toFixed(1)}s`;eb.className='banner warn';}else{eb.textContent='ESC Calib đang tắt';eb.className='banner';ebar.style.width='0%';}}
+  $('gylv_bar').style.width=(gyRun?gyPct:(lvRun?lvPct:0))+'%';$('mag_bar').style.width=(mgRun?mgPct:0)+'%';$('mag_pts').textContent=mgPts;$('mag_stat').textContent=mgRun?`${tr('mag_run')} (${mgPct}%)`:tr('wait');
+  if(d.ec){const [es,erem]=d.ec,eb=$('ec_banner'),ebar=$('ec_bar');if(es===1){eb.textContent='B1: MAX 2000 µs';eb.className='banner bad';ebar.style.width='100%';}else if(es===2){eb.textContent='B2: MIN 1000 µs';eb.className='banner warn';ebar.style.width='100%';}else if(es===3){eb.textContent=`AUTO MAX ${(erem/1000).toFixed(1)}s`;eb.className='banner bad';}else if(es===4){eb.textContent=`AUTO MIN ${(erem/1000).toFixed(1)}s`;eb.className='banner warn';}else{eb.textContent=tr('ec_off_bn');eb.className='banner';ebar.style.width='0%';}}
   if((lastSeq!==0&&seq===0)||(d.evId&&d.evId!==lastEvId)){if(d.evId&&d.evId!==lastEvId){if(d.ev)toast(d.ev,d.ev.includes('FAIL')||d.ev.includes('THAT BAI'));lastEvId=d.evId;}loadCfg(false);loadLogs(false);}
   lastSeq=seq;
 }
 async function poll(){
   try{const r=await fetch(base()+'/api/t',{cache:'no-store'});if(r.ok)upd(await r.json());}
-  catch(e){$('dot').className='dot';$('cst').textContent='Mất kết nối Wi-Fi';if(++failCnt>=6&&location.protocol!=='http:')$('cors_hint').style.display='block';}
+  catch(e){$('dot').className='dot';$('cst').textContent=tr('st_lost');if(++failCnt>=6&&location.protocol!=='http:')$('cors_hint').style.display='block';}
   pollTm=setTimeout(poll,100);
 }
 function reconnect(){clearTimeout(pollTm);failCnt=0;loadCfg(false);loadLogs(false);poll();}
@@ -528,9 +634,9 @@ async function syncTrackFromFc(notify){
       if(mapPts.length>1500)mapPts=mapPts.slice(-1500);
       if(mapSeq>=(j.seq||0))break;
     }
-    if(notify)toast(`Đã đồng bộ ${mapPts.length} điểm GPS`);
+    if(notify)toast(curLang==='en'?`Synced ${mapPts.length} GPS pts`:`Đã đồng bộ ${mapPts.length} điểm GPS`);
     drawMap();
-  }catch(e){if(notify)toast('Lỗi đồng bộ Wi-Fi',true);}
+  }catch(e){if(notify)toast(curLang==='en'?'Wi-Fi sync error':'Lỗi đồng bộ Wi-Fi',true);}
   mapSyncBusy=false;
 }
 function updMapLive(d){
@@ -553,8 +659,8 @@ function updateMapStats(d){
     if(i>0){const q=llToMeters(pts[i].lat,pts[i].lon,pts[i-1].lat,pts[i-1].lon);pathLen+=Math.hypot(q.n,q.e);}
     if(mapHome.v){const h=llToMeters(pts[i].lat,pts[i].lon,mapHome.lat,mapHome.lon);maxD=Math.max(maxD,Math.hypot(h.n,h.e));}
   }
-  let distStr='–',brgStr='–',stStr=mapHome.v?(mapHome.arr?'ĐÃ TỚI HOME':'Khóa Home'):'Chờ GPS';
-  if(mapDrone.mode===2)stStr=mapHome.arr?'RTH: TỚI HOME':'RTH: ĐANG VỀ';
+  let distStr='–',brgStr='–',stStr=mapHome.v?(mapHome.arr?tr('hm_arr'):tr('mp_hm_ok')):tr('mp_wait');
+  if(mapDrone.mode===2)stStr=mapHome.arr?tr('mp_rth_arr'):tr('mp_rth_go');
   else if(mapDrone.mode===1)stStr='POS HOLD';
   else if(d&&d.arm)stStr='ANGLE';
   if(d&&d.hm&&d.hm[0]){distStr=d.hm[3].toFixed(1)+'m';brgStr=d.hm[4].toFixed(0)+'°';}
@@ -598,7 +704,7 @@ function drawMap(){
   if(mapFollow==='drone'&&curDrone.v)mapCenter={lat:curDrone.lat,lon:curDrone.lon};
   else if(mapFollow==='home'&&mapHome.v)mapCenter={lat:mapHome.lat,lon:mapHome.lon};
   else if(!mapCenter.lat&&(curDrone.v||mapHome.v))mapCenter=curDrone.v?{lat:curDrone.lat,lon:curDrone.lon}:{lat:mapHome.lat,lon:mapHome.lon};
-  if(!mapCenter.lat){ctx.fillStyle='#8b949e';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('Chờ GPS Fix hoặc mở file .csv...',W/2,H/2);ctx.textAlign='left';return;}
+  if(!mapCenter.lat){ctx.fillStyle='#8b949e';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(tr('mp_waitfix'),W/2,H/2);ctx.textAlign='left';return;}
 
   const refLat=mapCenter.lat,refLon=mapCenter.lon;
   const toXY=(lat,lon)=>{const m=llToMeters(lat,lon,refLat,refLon);return {x:W/2+m.e*mapZoomPxM,y:H/2-m.n*mapZoomPxM};};
@@ -657,10 +763,10 @@ function drawMap(){
   };
 })();
 function loadBbParsedToMap(){
-  if(!bbParsed||!bbParsed.rows.length){toast('Chưa có log',true);return;}
+  if(!bbParsed||!bbParsed.rows.length){toast(curLang==='en'?'No log data':'Chưa có log',true);return;}
   const idx={};bbParsed.hdr.forEach((h,i)=>idx[h.trim()]=i);
   const iT=idx.t_ms,iLat=idx.gps_lat,iLon=idx.gps_lon,iAlt=idx.baro_alt_m,iSpd=idx.gps_spd_kmh,iHdg=idx.mag_hdg_deg,iFix=idx.gps_fix,iPh=idx.pos_hold,iCh5=idx.ch5;
-  if(iLat===undefined||iLon===undefined){toast('CSV thiếu gps_lat/gps_lon',true);return;}
+  if(iLat===undefined||iLon===undefined){toast(curLang==='en'?'CSV missing gps_lat/gps_lon':'CSV thiếu gps_lat/gps_lon',true);return;}
   const out=[];let lastMs=-9999,lastM=-1;
   for(const r of bbParsed.rows){
     const lat=r[iLat],lon=r[iLon],fix=iFix!==undefined?r[iFix]:1;
@@ -672,18 +778,18 @@ function loadBbParsedToMap(){
       lastMs=ms;lastM=m;
     }
   }
-  if(!out.length){toast('Chưa có GPS Fix trong CSV',true);return;}
+  if(!out.length){toast(curLang==='en'?'No GPS Fix in CSV':'Chưa có GPS Fix trong CSV',true);return;}
   clearInterval(mapPlayTm);mapPlayTm=null;mapCsvMode=true;mapPts=out;mapHome={v:true,lat:out[0].lat,lon:out[0].lon,arr:false};mapScrubIdx=out.length-1;
   $('mp_scrub').max=String(out.length-1);$('mp_scrub').value=String(out.length-1);
   $('mp_scrub').style.display='block';$('mp_play').style.display='inline-block';$('mp_live_btn').style.display='inline-block';
-  goTab(5);fitMapTrack();updateMapStats(null);toast(`Đã nạp ${out.length} điểm lên Map`);
+  goTab(5);fitMapTrack();updateMapStats(null);toast(curLang==='en'?`Loaded ${out.length} pts to Map`:`Đã nạp ${out.length} điểm lên Map`);
 }
 function loadCsvFileMap(inp){
   const f=inp.files&&inp.files[0];if(!f)return;
   const fr=new FileReader();
   fr.onload=()=>{
     const txt=String(fr.result||''),lines=txt.split(/\r?\n/).filter(l=>l&&!l.startsWith('#'));
-    if(lines.length<2){toast('CSV trống',true);return;}
+    if(lines.length<2){toast(curLang==='en'?'Empty CSV':'CSV trống',true);return;}
     const hdr=lines[0].split(','),rows=[];for(let i=1;i<lines.length;++i){const c=lines[i].split(',').map(Number);if(c.length>=hdr.length)rows.push(c);}
     bbParsed={id:f.name,hdr,rows};loadBbParsedToMap();
   };
@@ -700,6 +806,7 @@ function exitCsvMap(){
   $('mp_scrub').style.display='none';$('mp_play').style.display='none';$('mp_live_btn').style.display='none';
   syncTrackFromFc(false);updateMapStats(null);drawMap();
 }
+try{const sl=localStorage.getItem('quadx_lang');if(sl==='en'||sl==='vi')setLang(sl);else setLang('vi');}catch(e){setLang('vi');}
 </script>
 </body>
 </html>
