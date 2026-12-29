@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QuadX FC Mobile Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1318;--pn:#181e26;--ink:#e6edf3;--mut:#8b949e;--ln:#2d343e;--ac:#ffbb00;--ac2:#f59e0b;--ok:#3fb950;--bad:#f85149;--in:#11161c;--sky:#2563a6;--gnd:#6b492c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:36px}
+.mono,input[type=number],.t b{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+input,button,select{font:inherit;color:inherit}
+input[type=text],input[type=number],select{background:var(--in);border:1px solid var(--ln);border-radius:6px;padding:7px 9px}
+button{background:var(--in);border:1px solid var(--ln);border-radius:6px;padding:9px 13px;font-weight:600;cursor:pointer;min-height:38px}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--ac);border-color:var(--ac);color:#141414}
+button.dan{border-color:var(--bad);color:var(--bad)}
+button.danfill{background:var(--bad);border-color:var(--bad);color:#fff}
+header{position:sticky;top:0;z-index:10;background:#151a21;border-bottom:2px solid var(--ac);padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header h1{margin:0;font-size:15px;font-weight:800}header h1 b{color:var(--ac)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex-shrink:0}.dot.on{background:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #3c444f;background:#222831;color:#c9d1d9}
+.chip.ok{color:#56d364;border-color:#2ea043}.chip.bad{color:#ff7b72;border-color:#da3633}.chip.warn{color:var(--ac);border-color:#d29922}
+nav{display:flex;gap:2px;padding:0 8px;background:#1e242c;border-bottom:1px solid var(--ln);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#aeb7c2;padding:10px 12px;white-space:nowrap;min-height:auto}
+nav button.on{color:var(--ac);background:rgba(255,187,0,.1);border-bottom-color:var(--ac)}
+main{max-width:900px;margin:auto;padding:10px;display:block}
+.tab{display:none;flex-direction:column;gap:10px}.tab.on{display:flex}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+h2{margin:-10px -12px 10px;padding:8px 12px;background:#232a34;color:#fff;font-size:13px;font-weight:700;border-radius:7px 7px 0 0}
+.banner{padding:9px 10px;border-radius:6px;text-align:center;font-weight:700;border:2px solid var(--ok);color:var(--ok)}
+.banner.warn{border-color:var(--ac2);color:var(--ac2)}.banner.bad{border-color:var(--bad);color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.t{border-left:3px solid var(--ac);padding-left:8px}.t b{display:block;font-size:17px;line-height:1.2}.t span{font-size:11px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+.hint{font-size:12px;color:var(--mut);margin:5px 0 0;line-height:1.45}
+.bar{height:12px;border-radius:4px;background:var(--ln);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .08s}
+.rxbar{display:grid;grid-template-columns:72px 1fr 52px;gap:6px;align-items:center;margin:5px 0;font-size:12px}
+.rxtrk{position:relative;height:16px;background:var(--in);border:1px solid var(--ln);border-radius:3px;overflow:hidden}
+.rxfill{height:100%;width:0;background:var(--ac)}.rxfill.m{background:#2ea043}
+.rxmid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut);opacity:.5}
+.row{display:grid;grid-template-columns:122px 1fr 68px;gap:7px;align-items:center;margin:7px 0;font-size:13px}
+.row input[type=range]{width:100%;accent-color:var(--ac);height:24px}.row input[type=number]{width:100%;text-align:right}
+.row.dirty input[type=number]{border-color:var(--ac2);background:rgba(245,158,11,.15)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mut);font-weight:600}
+.calcard{border:1px solid var(--ln);border-radius:6px;padding:9px 10px;background:var(--in)}
+.warnbox{border:1px solid var(--bad);background:rgba(217,48,37,.12);border-radius:6px;padding:8px 10px;font-size:12.5px;margin-bottom:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.tbl th,.tbl td{border-bottom:1px solid var(--ln);padding:6px 5px;text-align:left}.tbl th{color:var(--mut)}
+canvas{width:100%;display:block;background:var(--in);border:1px solid var(--ln);border-radius:4px}
+svg{display:block;width:100%;max-width:190px;margin:auto}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;border-bottom:3px solid var(--ac);padding:9px 15px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:92vw;text-align:center}
+#toast.on{opacity:1}#toast.bad{background:var(--bad);border-bottom-color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>QuadX</b> Mobile</h1>
+  <span class="dot" id="dot"></span>
+  <span class="mono" id="cst" style="font-size:12px">Đang kết nối...</span>
+  <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+    <input type="text" id="ip" value="192.168.4.1" size="12" style="padding:4px 7px;font-size:12px">
+    <button class="pri" style="padding:5px 10px;min-height:auto;font-size:12px" onclick="reconnect()">Kết nối lại</button>
+  </div>
+  <div class="chips">
+    <span class="chip" id="c_arm">DISARM</span>
+    <span class="chip" id="c_mode">ANGLE</span>
+    <span class="chip" id="c_rx">RX</span>
+    <span class="chip" id="c_mpu">MPU</span>
+    <span class="chip" id="c_mag">QMC</span>
+    <span class="chip" id="c_gps">GPS</span>
+    <span class="chip" id="c_nvs">NVS</span>
+    <span class="chip" id="c_hz">– Hz</span>
+  </div>
+</header>
+
+<nav id="nav">
+  <button data-t="0" class="on">Tổng quan &amp; Deadband</button>
+  <button data-t="1">Calib NVS</button>
+  <button data-t="2">PID &amp; GPS</button>
+  <button data-t="3">Motor &amp; ESC</button>
+  <button data-t="4" onclick="loadLogs(false)">Blackbox</button>
+  <button data-t="5" onclick="drawMap()">Map GPS &amp; RTH</button>
+</nav>
+
+<main>
+  <!-- TAB 1: TONG QUAN -->
+  <div class="tab on" id="t0">
+    <div class="banner" id="banner">Kết nối Wi-Fi "QuadX-FC-S3" (12345678) để bắt đầu</div>
+    <p class="hint" id="cors_hint" style="display:none;color:var(--ac2)">Lưu ý: Nếu trình duyệt điện thoại chặn kết nối khi mở file từ Bộ nhớ/Zalo (lỗi CORS/Private Network), hãy mở bằng app local HTTP server (vd: Acode / TrebEdit / Simple HTTP Server).</p>
+
+    <section>
+      <h2>Góc bay &amp; La bàn</h2>
+      <div class="grid2" style="align-items:center">
+        <svg viewBox="-100 -100 200 200">
+          <defs><clipPath id="cp"><circle r="90"/></clipPath></defs>
+          <g clip-path="url(#cp)"><g id="hzg">
+            <rect x="-260" y="-260" width="520" height="260" fill="var(--sky)"/>
+            <rect x="-260" y="0" width="520" height="260" fill="var(--gnd)"/>
+            <path d="M-260 0H260" stroke="#fff" stroke-width="2"/>
+          </g></g>
+          <circle r="90" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <path d="M-38 0H-10L0 8L10 0H38" fill="none" stroke="#ffbb00" stroke-width="3"/>
+        </svg>
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="var(--ln)" stroke-width="2.5"/>
+          <g id="rose">
+            <g fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">
+              <text x="100" y="34">N</text><text x="168" y="105">E</text><text x="100" y="176">S</text><text x="32" y="105">W</text>
+            </g>
+          </g>
+          <path d="M100 32L90 104H110Z" fill="#d93025"/><path d="M100 168L90 104H110Z" fill="#64748b"/>
+        </svg>
+      </div>
+      <div class="tiles">
+        <div class="t"><b id="vr">–</b><span>Roll °</span></div>
+        <div class="t"><b id="vp">–</b><span>Pitch °</span></div>
+        <div class="t"><b id="vy">–</b><span>Yaw / Hdg</span></div>
+      </div>
+      <p class="hint">Mục tiêu R/P: <b class="mono" id="vtgt">–</b> · PID: <b class="mono" id="vpid">–</b> · Từ trường: <b class="mono" id="mut">–</b> µT</p>
+    </section>
+
+    <section>
+      <h2>GPS, PosHold &amp; RTH (CH5: &lt;1250 Angle · 1500 Pos · &ge;1750 RTH)</h2>
+      <div class="tiles">
+        <div class="t"><b id="gsat">–</b><span>Sats / HDOP</span></div>
+        <div class="t"><b id="gspd">–</b><span>Tốc độ km/h</span></div>
+        <div class="t"><b id="balt">–</b><span>Baro m</span></div>
+      </div>
+      <p class="hint">Tọa độ: <span class="mono" id="gpos">Chưa có GPS Fix</span></p>
+      <p class="hint">PosHold Δ(N/E): <b class="mono" id="gerr">–</b> · Home: <b class="mono" id="ghome">Chưa có</b> (<b class="mono" id="ghdist">–</b>m / <b class="mono" id="ghbrg">–</b>°)</p>
+    </section>
+
+    <section>
+      <h2>Tay cầm SBUS &amp; Chỉnh Deadband trực tiếp</h2>
+      <div id="rcbars"></div>
+      <div class="calcard" style="margin-top:8px">
+        <div class="hint mono" id="rc_off">Lệch tâm 1500µs: R: – · P: – · Y: –</div>
+        <div class="row"><label for="db_rp">Deadband R/P (µs)</label><input type="range" id="db_rp_r" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"><input type="number" id="db_rp" min="0" max="100" step="1" oninput="syncDb('rc_db',this.value)"></div>
+        <div class="row"><label for="db_yaw">Deadband Yaw (µs)</label><input type="range" id="db_yaw_r" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"><input type="number" id="db_yaw" min="0" max="100" step="1" oninput="syncDb('y_db',this.value)"></div>
+        <div class="acts" style="margin-bottom:0">
+          <button onclick="suggestDb()">Gợi ý theo cần nghỉ</button>
+          <button onclick="applyDb(false)">Áp dụng RAM</button>
+          <button class="pri" onclick="applyDb(true)">Lưu NVS</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4 Motor QuadX (PWM 400 Hz)</h2>
+      <div id="escbars"></div>
+      <p class="hint">FL (CW) GPIO7 · FR (CCW) GPIO12 · BL (CCW) GPIO6 · BR (CW) GPIO13 · TPA: <b class="mono" id="vtpa">–</b></p>
+    </section>
+  </div>
+
+  <!-- TAB 2: CALIB -->
+  <div class="tab" id="t1">
+    <section>
+      <h2>Trạng thái Flash NVS</h2>
+      <div class="tiles">
+        <div class="t"><b id="nv_gy">–</b><span>Gyro</span></div>
+        <div class="t"><b id="nv_lv">–</b><span>Mặt phẳng</span></div>
+        <div class="t"><b id="nv_mg">–</b><span>La bàn</span></div>
+      </div>
+      <div class="hint mono" id="nv_det">–</div>
+    </section>
+    <section>
+      <h2>Chuỗi Calib Combo (Gyro → La bàn 30s → Mặt phẳng)</h2>
+      <div class="banner" id="seq_banner">Sẵn sàng</div>
+      <div class="bar"><i id="seq_bar"></i></div>
+      <div class="acts"><button class="pri" onclick="sendCmd('cal_combo')">Chạy Combo NVS</button><button class="dan" onclick="sendCmd('cal_cancel')">Hủy</button></div>
+    </section>
+    <section>
+      <h2>Calib riêng lẻ</h2>
+      <div class="bar"><i id="gylv_bar"></i></div>
+      <div class="acts">
+        <button class="pri" onclick="sendCmd('cal_gyro')">Cân Gyro</button>
+        <button class="pri" onclick="sendCmd('cal_level')">Cân Mặt phẳng</button>
+        <button onclick="sendCmd('zero_yaw')">Zero Yaw</button>
+        <button onclick="sendCmd('zero_baro')">Zero Baro</button>
+      </div>
+      <div class="bar"><i id="mag_bar"></i></div>
+      <p class="hint">La bàn 30s: <b class="mono" id="mag_stat">Chờ</b> · Điểm 3D: <b class="mono" id="mag_pts">0</b></p>
+      <div class="acts">
+        <button class="pri" onclick="sendCmd('cal_mag')">Cân La bàn 30s</button>
+        <select id="m_ori"><option value="0">0: Chuẩn</option><option value="1">1: CW90</option><option value="2">2: CW180</option><option value="3">3: CW270</option><option value="4">4: Flip0</option><option value="5">5: Flip90</option><option value="6">6: Flip180</option><option value="7">7: Flip270</option><option value="8">8: Đảo Y (Mặc định)</option><option value="9">9: Đảo Y CW90</option><option value="10">10: Đảo Y CW180</option><option value="11">11: Đảo Y CW270</option></select>
+        <button onclick="saveOrientNvs()">Lưu hướng</button>
+      </div>
+      <div class="acts">
+        <button onclick="scanI2c()">Quét I2C</button>
+        <button class="dan" onclick="if(confirm('Xóa NVS về mặc định?'))sendCmd('reset_nvs')">Xóa NVS</button>
+      </div>
+      <div class="hint mono" id="i2cres">–</div>
+    </section>
+  </div>
+
+  <!-- TAB 3: PID & GPS -->
+  <div class="tab" id="t2">
+    <section>
+      <div class="acts" style="justify-content:space-between;margin:0">
+        <div class="acts" style="margin:0">
+          <button class="pri" onclick="applyCfg(false)">Áp dụng RAM</button>
+          <button class="pri" onclick="applyCfg(true)">Lưu NVS</button>
+          <button onclick="loadCfg(true)">Đọc FC</button>
+        </div>
+        <span class="chip" id="c_dirty">Đã đồng bộ</span>
+      </div>
+    </section>
+    <section><h2>Angle PID</h2><div id="grp_ang"></div></section>
+    <section><h2>Rate R/P PID</h2><div id="grp_rp"></div></section>
+    <section><h2>Yaw &amp; La bàn</h2><div id="grp_yaw"></div></section>
+    <section><h2>GPS Position Hold &amp; RTH</h2><div id="grp_pos"></div></section>
+    <section><h2>TPA, Bộ lọc &amp; Deadband</h2><div id="grp_tpa"></div></section>
+    <section>
+      <h2>Cấu hình RC &amp; Chiều trục</h2>
+      <div class="grid2">
+        <label>RC Map<select id="rcMap"><option value="0">0: AETR</option><option value="1">1: TAER</option><option value="2">2: TEAR</option><option value="3">3: RETA</option></select></label>
+        <label>SBUS Invert<select id="sbInv"><option value="1">1: Đảo cực</option><option value="0">0: Không</option></select></label>
+        <label>Yaw Hold<select id="yHold"><option value="1">1: Bật</option><option value="0">0: Tắt</option></select></label>
+        <label>Blackbox Hz<select id="bbHz"><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="200">200 Hz</option><option value="400">400 Hz</option></select></label>
+        <label>IMU Roll<select id="is0"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label>IMU Pitch<select id="is1"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label>IMU Yaw<select id="is2"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label>RC Roll<select id="rs0"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label>RC Pitch<select id="rs1"><option value="1">+1</option><option value="-1">-1</option></select></label>
+        <label>RC Yaw<select id="rs2"><option value="1">+1</option><option value="-1">-1</option></select></label>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 4: MOTOR & ESC -->
+  <div class="tab" id="t3">
+    <section>
+      <h2>Test Motor (Tháo hết cánh!)</h2>
+      <div class="warnbox"><b>AN TOÀN:</b> Bắt buộc tháo toàn bộ 4 cánh quạt trước khi bấm! Chỉ chạy khi <b>DISARMED</b>, tự tắt sau 3 giây.</div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="m_safe" onchange="updMotorUi()"> Đã tháo toàn bộ 4 cánh quạt</label>
+      <div class="row"><label>Ga test (µs)</label><input type="range" id="m_us_r" min="1050" max="1550" step="10" value="1120" oninput="m_us.value=this.value"><input type="number" id="m_us" min="1050" max="1550" step="10" value="1120" oninput="m_us_r.value=this.value"></div>
+      <div class="acts">
+        <button id="mt1" disabled onclick="runMotor(1)">FL (CW)</button>
+        <button id="mt2" disabled onclick="runMotor(2)">FR (CCW)</button>
+        <button id="mt4" disabled onclick="runMotor(4)">BL (CCW)</button>
+        <button id="mt8" disabled onclick="runMotor(8)">BR (CW)</button>
+        <button id="mt15" class="pri" disabled onclick="runMotor(15)">Cả 4 Motor</button>
+        <button class="danfill" onclick="stopMotors()">STOP</button>
+      </div>
+    </section>
+    <section>
+      <h2>Calib hành trình ga ESC (1000 – 2000 µs)</h2>
+      <div class="banner" id="ec_banner">ESC Calib đang tắt</div>
+      <div class="bar"><i id="ec_bar"></i></div>
+      <div class="acts">
+        <button id="ec_auto" class="pri" disabled onclick="sendCmd('esc_cal',{step:'3'})">Auto ESC Cal (8s MAX → 3.5s MIN)</button>
+        <button id="ec_hi" disabled onclick="sendCmd('esc_cal',{step:'1'})">B1: MAX 2000</button>
+        <button id="ec_lo" disabled onclick="sendCmd('esc_cal',{step:'2'})">B2: MIN 1000</button>
+        <button onclick="sendCmd('esc_cal',{step:'0'})">Thoát</button>
+      </div>
+    </section>
+    <section>
+      <h2>Đèn báo hiệu (GPIO10/11/14)</h2>
+      <div class="acts">
+        <button class="pri" onclick="sendCmd('nav_led',{step:'0'})">Auto</button>
+        <button onclick="sendCmd('nav_led',{step:'1'})">Test cả 3</button>
+        <button onclick="sendCmd('nav_led',{step:'3'})">Test Strobe</button>
+        <button onclick="sendCmd('nav_led',{step:'2'})">Tắt đèn</button>
+      </div>
+      <p class="hint">Trước: GPIO10 · Sau: GPIO11 · Strobe/Beacon: GPIO14. Khi ARM tự về Auto; Failsafe nháy cảnh báo khẩn cấp.</p>
+    </section>
+  </div>
+
+  <!-- TAB 5: BLACKBOX -->
+  <div class="tab" id="t4">
+    <section>
+      <h2>Blackbox Logs</h2>
+      <div class="tiles">
+        <div class="t"><b id="bb_st">–</b><span>Trạng thái</span></div>
+        <div class="t"><b id="bb_ram">–</b><span>RAM</span></div>
+        <div class="t"><b id="bb_fs">–</b><span>LittleFS</span></div>
+      </div>
+      <div class="acts">
+        <button class="pri" onclick="loadLogs(true)">Làm mới</button>
+        <button onclick="dlCsv('ram')">Tải RAM CSV</button>
+        <button class="dan" onclick="if(confirm('Xóa toàn bộ log?'))sendCmd('log_clear').then(()=>loadLogs(false))">Xóa hết</button>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Hz</th><th>Mẫu</th><th>Giây</th><th>Thao tác</th></tr></thead><tbody id="bb_tb"></tbody></table></div>
+    </section>
+    <section>
+      <h2>Đồ thị nhanh</h2>
+      <div class="acts">
+        <select id="bb_grp" onchange="drawBbChart()"><option value="att">Roll / Pitch / Target</option><option value="gyro">Gyro</option><option value="pid">PID</option><option value="esc">4 ESC</option></select>
+        <span class="hint mono" id="bb_info">Chưa chọn log</span>
+      </div>
+      <canvas id="bb_cv" width="720" height="240" style="height:240px"></canvas>
+    </section>
+  </div>
+
+  <!-- TAB 6: MAP GPS & RTH -->
+  <div class="tab" id="t5">
+    <section>
+      <h2>Bản đồ GPS &amp; RTH (Tự đồng bộ khi có lại Wi-Fi)</h2>
+      <div class="tiles">
+        <div class="t"><b id="mp_st">Chờ GPS</b><span>Trạng thái</span></div>
+        <div class="t"><b id="mp_dist">–</b><span>Cách Home</span></div>
+        <div class="t"><b id="mp_path">0 m</b><span>Quãng đường / Max</span></div>
+      </div>
+      <div class="acts">
+        <select id="mp_bg" onchange="drawMap()">
+          <option value="off">Offline Radar</option>
+          <option value="sat">Vệ tinh Esri</option>
+          <option value="osm">Bản đồ OSM</option>
+        </select>
+        <button class="pri" onclick="sendCmd('set_home')">Đặt Home</button>
+        <button onclick="syncTrackFromFc(true)">Đồng bộ Wi-Fi</button>
+        <button onclick="mapFollow='drone';drawMap()">Theo Drone</button>
+        <button onclick="fitMapTrack()">Fit hết</button>
+        <button onclick="zoomMap(1.35)">+</button>
+        <button onclick="zoomMap(1/1.35)">−</button>
+        <button class="dan" onclick="clearMapAll()">Xóa</button>
+      </div>
+      <canvas id="map_cv" width="720" height="400" style="height:360px;touch-action:none"></canvas>
+      <div class="acts" style="margin-top:8px">
+        <button onclick="$('mp_csv').click()">Mở .csv xem lại</button>
+        <input type="file" id="mp_csv" accept=".csv" style="display:none" onchange="loadCsvFileMap(this)">
+        <button id="mp_live_btn" onclick="exitCsvMap()" style="display:none" class="pri">Quay lại Live</button>
+        <button id="mp_play" onclick="toggleMapPlay()" style="display:none">Phát/Dừng</button>
+        <input type="range" id="mp_scrub" min="0" max="0" value="0" style="flex:1;display:none;accent-color:var(--ac)" oninput="onMapScrub(this.value)">
+      </div>
+      <p class="hint mono" id="mp_info">Điểm: <b id="mp_pts">0</b> · Hướng Home: <b id="mp_brg">–</b> · Nguồn: <b id="mp_src">LIVE</b> · Xanh lá=Angle · Xanh dương=PosHold · Cam=RTH</p>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const FIELDS={
+  ang:[['ar_p','Angle Roll P',0,15,0.05],['ap_p','Angle Pitch P',0,15,0.05],['m_ang','Max Angle °',5,55,1],['m_rt','Max Rate °/s',40,500,5]],
+  rp:[['rp_p','Rate R/P P',0,8,0.02],['rp_i','Rate R/P I',0,5,0.01],['rp_d','Rate R/P D',0,0.2,0.001],['rp_im','Rate Imax',0,150,1]],
+  yaw:[['ya_p','Yaw Angle P',0,12,0.05],['yr_p','Yaw Rate P',0,10,0.02],['yr_i','Yaw Rate I',0,4,0.01],['yr_d','Yaw Rate D',0,0.2,0.001],['m_yrt','Max Yaw °/s',30,360,5],['m_bld','Trộn Mag',0,2,0.05],['m_dec','Lệch từ °',-180,180,0.5]],
+  pos:[['pos_p','Pos P',0.1,3.0,0.05],['pv_p','Vel P',0.5,8.0,0.1],['pv_i','Vel I',0,3.0,0.05],['pv_d','Vel D',0,2.0,0.05],['pm_t','Góc GPS Max °',4,22,0.5],['rth_sp','Tốc độ RTH m/s',1.5,8.0,0.2],['gp_s','Vệ tinh Min',4,12,1],['gp_h','HDOP Max',1.0,6.0,0.1]],
+  tpa:[['tpa_b','TPA Break µs',1050,1950,10],['tpa_r','TPA Rate',0,0.85,0.02],['g_lpf','Gyro LPF Hz',20,180,2],['d_lpf','D LPF Hz',10,120,2],['c_tau','Comp Tau s',0.1,5,0.05],['rc_db','Deadband R/P',0,100,1],['y_db','Deadband Yaw',0,100,1],['rc_ex','RC Expo',0,0.8,0.02]]
+};
+let lastRc=[1500,1500,1000,1500,1000,1000],lastSeq=0,lastEvId=0,motorPing=null,bbParsed=null,failCnt=0,pollTm=null;
+function base(){return 'http://'+$('ip').value.trim();}
+function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2600);}
+function chip(id,txt,cls){const e=$(id);e.textContent=txt;e.className='chip '+cls;}
+function setDirty(v){const c=$('c_dirty');c.textContent=v?'Chưa lưu':'Đã đồng bộ';c.className='chip '+(v?'warn':'ok');}
+
+function buildControls(){
+  for(const [grp,list] of Object.entries(FIELDS)){
+    const el=$('grp_'+grp);el.innerHTML='';
+    for(const [k,lbl,mn,mx,st] of list){
+      const row=document.createElement('div');row.className='row';row.id='row_'+k;
+      row.innerHTML=`<label>${lbl}</label><input type="range" id="${k}_r" min="${mn}" max="${mx}" step="${st}"><input type="number" id="${k}" min="${mn}" max="${mx}" step="${st}">`;
+      el.appendChild(row);
+      const rg=$(k+'_r'),nb=$(k),onCh=v=>{rg.value=v;nb.value=v;row.classList.add('dirty');setDirty(true);if(k==='rc_db'&&$('db_rp')){$('db_rp').value=v;$('db_rp_r').value=v;}if(k==='y_db'&&$('db_yaw')){$('db_yaw').value=v;$('db_yaw_r').value=v;}};
+      rg.oninput=()=>onCh(rg.value);nb.oninput=()=>onCh(nb.value);
+    }
+  }
+  ['rcMap','sbInv','yHold','is0','is1','is2','rs0','rs1','rs2','bbHz'].forEach(id=>$(id).onchange=()=>setDirty(true));
+  $('rcbars').innerHTML=['Roll','Pitch','Ga','Yaw','CH5','CH6'].map((n,i)=>`<div class="rxbar"><span>${n}</span><div class="rxtrk"><div class="rxmid"></div><div class="rxfill" id="rcf${i}"></div></div><span class="mono" id="rcv${i}">1500</span></div>`).join('');
+  $('escbars').innerHTML=['FL CW','FR CCW','BL CCW','BR CW'].map((n,i)=>`<div class="rxbar"><span>${n}</span><div class="rxtrk"><div class="rxfill m" id="escf${i}"></div></div><span class="mono" id="escv${i}">1000</span></div>`).join('');
+}
+function setFieldVal(k,v){const e=$(k),r=$(k+'_r');if(!e||!r)return;e.value=v;r.value=v;if(k==='rc_db'&&$('db_rp')){$('db_rp').value=v;$('db_rp_r').value=v;}if(k==='y_db'&&$('db_yaw')){$('db_yaw').value=v;$('db_yaw_r').value=v;}$('row_'+k).classList.remove('dirty');}
+function syncDb(k,v){setFieldVal(k,v);$('row_'+k).classList.add('dirty');setDirty(true);}
+function suggestDb(){
+  const dR=Math.abs(lastRc[0]-1500),dP=Math.abs(lastRc[1]-1500),dY=Math.abs(lastRc[3]-1500);
+  const sRp=Math.min(100,Math.max(8,Math.max(dR,dP)+6)),sY=Math.min(100,Math.max(10,dY+6));
+  syncDb('rc_db',sRp);syncDb('y_db',sY);toast(`Gợi ý: R/P=${sRp}µs, Yaw=${sY}µs`);
+}
+async function applyDb(saveNvs){
+  const p=new URLSearchParams({rc_db:$('db_rp').value,y_db:$('db_yaw').value});if(saveNvs)p.set('save','1');
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast('Không kết nối được tới ESP32',true);}
+}
+async function loadCfg(notify){
+  try{
+    const r=await fetch(base()+'/api/cfg',{cache:'no-store'});if(!r.ok)return;const c=await r.json();
+    setFieldVal('ar_p',c.ang[0]);setFieldVal('ap_p',c.ang[1]);setFieldVal('m_ang',c.ang[2]);setFieldVal('m_rt',c.ang[3]);
+    setFieldVal('rp_p',c.rp[0]);setFieldVal('rp_i',c.rp[1]);setFieldVal('rp_d',c.rp[2]);setFieldVal('rp_im',c.rp[3]);
+    setFieldVal('ya_p',c.yaw[0]);setFieldVal('yr_p',c.yaw[1]);setFieldVal('yr_i',c.yaw[2]);setFieldVal('yr_d',c.yaw[3]);setFieldVal('m_yrt',c.yaw[4]);$('yHold').value=String(Math.round(c.yaw[5]));
+    setFieldVal('g_lpf',c.flt[0]);setFieldVal('d_lpf',c.flt[1]);setFieldVal('c_tau',c.flt[2]);setFieldVal('rc_db',c.flt[3]);setFieldVal('y_db',c.flt[4]);setFieldVal('rc_ex',c.flt[5]);
+    setFieldVal('tpa_b',c.tpa[0]);setFieldVal('tpa_r',c.tpa[1]);setFieldVal('m_dec',c.cal[14]);setFieldVal('m_bld',c.cal[15]);$('m_ori').value=String(c.cal[16]);
+    if(c.pos){setFieldVal('pos_p',c.pos[0]);setFieldVal('pv_p',c.pos[1]);setFieldVal('pv_i',c.pos[2]);setFieldVal('pv_d',c.pos[3]);setFieldVal('pm_t',c.pos[4]);setFieldVal('gp_s',c.pos[5]);setFieldVal('gp_h',c.pos[6]);if(c.pos.length>7)setFieldVal('rth_sp',c.pos[7]);}
+    $('rcMap').value=String(c.rx[0]);$('sbInv').value=String(c.rx[1]);$('is0').value=String(c.rx[2]);$('is1').value=String(c.rx[3]);$('is2').value=String(c.rx[4]);$('rs0').value=String(c.rx[5]);$('rs1').value=String(c.rx[6]);$('rs2').value=String(c.rx[7]);
+    if(c.bbHz)$('bbHz').value=String(c.bbHz);
+    $('nv_gy').textContent=c.cal[0]?'NVS OK':'CHƯA';$('nv_lv').textContent=c.cal[4]?'NVS OK':'CHƯA';$('nv_mg').textContent=c.cal[7]?'NVS OK':'CHƯA';
+    $('nv_det').textContent=`Gyro:[${c.cal[1].toFixed(2)},${c.cal[2].toFixed(2)},${c.cal[3].toFixed(2)}] Lvl:[${c.cal[5].toFixed(2)},${c.cal[6].toFixed(2)}] MagOff:[${c.cal[8].toFixed(0)},${c.cal[9].toFixed(0)},${c.cal[10].toFixed(0)}]`;
+    setDirty(false);if(notify)toast('Đã đọc cấu hình FC');
+  }catch(e){if(notify)toast('Lỗi đọc cấu hình',true);}
+}
+async function applyCfg(saveNvs){
+  const p=new URLSearchParams();
+  for(const grp of Object.values(FIELDS))for(const [k] of grp)p.set(k,$(k).value);
+  p.set('y_hh',$('yHold').value);p.set('m_ori',$('m_ori').value);p.set('rcMap',$('rcMap').value);p.set('sbInv',$('sbInv').value);
+  p.set('is0',$('is0').value);p.set('is1',$('is1').value);p.set('is2',$('is2').value);
+  p.set('rs0',$('rs0').value);p.set('rs1',$('rs1').value);p.set('rs2',$('rs2').value);p.set('bb_hz',$('bbHz').value);
+  if(saveNvs)p.set('save','1');
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(j.ok){setDirty(false);if(saveNvs)loadCfg(false);}}catch(e){toast('Lỗi gửi cấu hình',true);}
+}
+async function saveOrientNvs(){
+  try{const r=await fetch(base()+'/api/cfg',{method:'POST',body:new URLSearchParams({m_ori:$('m_ori').value,save:'1'})});const j=await r.json();toast(j.msg,!j.ok);loadCfg(false);}catch(e){toast('Lỗi lưu hướng',true);}
+}
+async function sendCmd(cmd,extra){
+  const p=new URLSearchParams({cmd});if(extra)for(const [k,v] of Object.entries(extra))p.set(k,v);
+  try{const r=await fetch(base()+'/api/cmd',{method:'POST',body:p});const j=await r.json();toast(j.msg,!j.ok);if(cmd==='reset_nvs')loadCfg(false);}catch(e){toast('Lỗi gửi lệnh',true);}
+}
+async function scanI2c(){try{const r=await fetch(base()+'/api/i2c');const j=await r.json();$('i2cres').textContent=`I2C0:[${j.i2c0.join(',')}] I2C1:[${j.i2c1.join(',')}]`;}catch(e){toast('Lỗi I2C',true);}}
+function updMotorUi(){const ok=$('m_safe').checked;[1,2,4,8,15].forEach(m=>$('mt'+m).disabled=!ok);['ec_auto','ec_hi','ec_lo'].forEach(id=>$(id).disabled=!ok);if(!ok)stopMotors();}
+function runMotor(mask){if(!$('m_safe').checked)return;const us=$('m_us').value;clearInterval(motorPing);sendCmd('motor_test',{mask:String(mask),us:String(us)});motorPing=setInterval(()=>sendCmd('motor_test',{mask:String(mask),us:String(us)}),1200);}
+function stopMotors(){clearInterval(motorPing);motorPing=null;sendCmd('stop_motors');}
+async function loadLogs(notify){
+  try{
+    const r=await fetch(base()+'/api/logs',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    $('bb_st').textContent=j.rec?'ĐANG GHI':(j.saving?'ĐANG LƯU':'SẴN SÀNG');
+    $('bb_ram').textContent=`${j.ramCnt}/${j.ramCap}`;$('bb_fs').textContent=j.fs?`${j.usedKb}/${j.totKb}KB`:'Lỗi';
+    $('bb_tb').innerHTML=(j.files&&j.files.length)?j.files.map(f=>`<tr><td class="mono">#${f.id}</td><td class="mono">${f.hz}</td><td class="mono">${f.n}</td><td class="mono">${(f.dur/1000).toFixed(1)}</td><td><button onclick="previewLog(${f.id},false)">Đồ thị</button> <button onclick="previewLog(${f.id},true)">Map</button> <button class="pri" onclick="dlCsv(${f.id})">CSV</button> <button class="dan" onclick="if(confirm('Xóa?'))sendCmd('log_del',{id:String(${f.id})}).then(()=>loadLogs(false))">Xóa</button></td></tr>`).join(''):'<tr><td colspan="5" class="hint">Chưa có log</td></tr>';
+    if(notify)toast('Đã cập nhật log');
+  }catch(e){}
+}
+function dlCsv(id){window.open(base()+'/api/log.csv?id='+id,'_blank');}
+async function previewLog(id,toMap){
+  try{
+    const r=await fetch(base()+'/api/log.csv?id='+id);const txt=await r.text();
+    const lines=txt.split(/\r?\n/).filter(l=>l&&!l.startsWith('#'));if(lines.length<2)return;
+    const hdr=lines[0].split(','),rows=[];for(let i=1;i<lines.length;++i){const c=lines[i].split(',').map(Number);if(c.length>=hdr.length)rows.push(c);}
+    bbParsed={id,hdr,rows};$('bb_info').textContent=`#${id} · ${rows.length} mẫu`;drawBbChart();
+    if(toMap)loadBbParsedToMap();
+  }catch(e){toast('Lỗi tải đồ thị',true);}
+}
+function drawBbChart(){
+  if(!bbParsed||bbParsed.rows.length<2)return;
+  const cv=$('bb_cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const groups={att:[['roll_deg','#38bdf8'],['pitch_deg','#f59e0b'],['tgt_roll_deg','#a78bfa'],['tgt_pitch_deg','#34d399']],gyro:[['gx_dps','#ef4444'],['gy_dps','#22c55e'],['gz_dps','#3b82f6']],pid:[['pid_r','#ef4444'],['pid_p','#22c55e'],['pid_y','#3b82f6']],esc:[['esc_fl','#ef4444'],['esc_fr','#22c55e'],['esc_bl','#3b82f6'],['esc_br','#f59e0b']]};
+  const series=groups[$('bb_grp').value]||groups.att,idxMap={};bbParsed.hdr.forEach((h,i)=>idxMap[h.trim()]=i);
+  let mn=1e9,mx=-1e9;for(const [c] of series){const ci=idxMap[c];if(ci===undefined)continue;for(const r of bbParsed.rows){if(r[ci]<mn)mn=r[ci];if(r[ci]>mx)mx=r[ci];}}
+  if(mn>=mx){mn-=1;mx+=1;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+  const N=bbParsed.rows.length;
+  series.forEach(([c,clr],si)=>{const ci=idxMap[c];if(ci===undefined)return;ctx.strokeStyle=clr;ctx.lineWidth=1.7;ctx.beginPath();for(let i=0;i<N;++i){const x=10+(W-20)*i/(N-1),y=(H-12)-(H-26)*(bbParsed.rows[i][ci]-mn)/(mx-mn);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.fillStyle=clr;ctx.font='11px monospace';ctx.fillText(c,12+si*95,14);});
+}
+function upd(d){
+  failCnt=0;$('cors_hint').style.display='none';
+  $('dot').className='dot on';$('cst').textContent=`Đã kết nối (${d.hz.toFixed(0)} Hz)`;
+  chip('c_arm',d.arm?'ARMED':'DISARM',d.arm?'bad':'ok');
+  if(d.mode){const mReq=d.mode[0],mAct=d.mode[1];const mTxt=mAct===2?'RTH HOME':(mAct===1?'GPS HOLD':(mReq===2?'CHỜ RTH':(mReq===1?'CHỜ GPS':'ANGLE')));chip('c_mode',mTxt,mAct===2?'bad':(mAct===1?'ok':(mReq>0?'warn':'')));}
+  chip('c_rx',d.ok[0]?'RX OK':'RX NO',d.ok[0]?'ok':'bad');
+  chip('c_mpu',d.ok[1]?'MPU':'MPU ERR',d.ok[1]?'ok':'bad');
+  chip('c_mag',d.ok[2]?'QMC':'QMC ERR',d.ok[2]?'ok':'bad');
+  chip('c_gps',d.ok[5]?`GPS ${d.gps[0]}`:(d.ok[4]?'WAIT':'NO'),d.ok[5]?'ok':(d.ok[4]?'warn':'bad'));
+  chip('c_nvs',`NVS ${d.nv[0]+d.nv[1]+d.nv[2]}/3`,(d.nv[0]&&d.nv[1]&&d.nv[2])?'ok':'warn');
+  chip('c_hz',`${d.hz.toFixed(0)}Hz`,d.hz>=350?'ok':'warn');
+  const bn=$('banner');
+  if(d.fs===1){bn.textContent='FAILSAFE: Mất RX!';bn.className='banner bad';}
+  else if(d.arm){bn.textContent='ĐANG ARMED';bn.className='banner bad';}
+  else if(d.blk){bn.textContent='KHÓA ARM (mask=0x'+d.blk.toString(16)+')';bn.className='banner warn';}
+  else{bn.textContent='DISARMED · SẴN SÀNG ARM';bn.className='banner';}
+
+  $('hzg').setAttribute('transform',`rotate(${(-d.att[0]).toFixed(1)}) translate(0,${(d.att[1]*2.2).toFixed(1)})`);
+  const hdg=((d.mag[0]%360)+360)%360;$('rose').setAttribute('transform',`rotate(${(-hdg).toFixed(1)},100,100)`);
+  $('vr').textContent=d.att[0].toFixed(1);$('vp').textContent=d.att[1].toFixed(1);$('vy').textContent=`${d.att[2].toFixed(0)}°/${hdg.toFixed(0)}°`;
+  $('vtgt').textContent=`${d.tgt[0].toFixed(1)}/${d.tgt[1].toFixed(1)}`;$('vpid').textContent=`${d.pid[0].toFixed(0)}/${d.pid[1].toFixed(0)}/${d.pid[2].toFixed(0)}`;
+  $('mut').textContent=Math.hypot(d.mag[1],d.mag[2],d.mag[3]).toFixed(1);
+  $('gsat').textContent=`${d.gps[0]}/${d.gps[1]} H:${d.gps[2].toFixed(1)}`;$('gspd').textContent=d.gps[6].toFixed(1);$('balt').textContent=d.baro[0].toFixed(2);
+  $('gpos').textContent=d.ok[5]?`${d.gps[3].toFixed(6)}, ${d.gps[4].toFixed(6)}`:'Chưa có GPS Fix';
+  if(d.pos)$('gerr').textContent=`${d.pos[0].toFixed(1)} / ${d.pos[1].toFixed(1)} (v:${Math.hypot(d.pos[2],d.pos[3]).toFixed(1)}m/s)`;
+  if(d.hm&&$('ghome')){$('ghome').textContent=d.hm[0]?(d.hm[5]?'ĐÃ TỚI HOME':'ĐÃ KHÓA'):'Chưa có';$('ghdist').textContent=d.hm[0]?d.hm[3].toFixed(1):'–';$('ghbrg').textContent=d.hm[0]?d.hm[4].toFixed(0):'–';}
+  updMapLive(d);
+
+  lastRc=d.rc.slice();
+  for(let i=0;i<6;++i){$('rcv'+i).textContent=d.rc[i];$('rcf'+i).style.width=Math.max(0,Math.min(100,(d.rc[i]-1000)/10)).toFixed(1)+'%';}
+  const dR=d.rc[0]-1500,dP=d.rc[1]-1500,dY=d.rc[3]-1500,sg=v=>(v>=0?'+':'')+v;
+  const sugRp=Math.min(100,Math.max(8,Math.max(Math.abs(dR),Math.abs(dP))+6)),sugY=Math.min(100,Math.max(10,Math.abs(dY)+6));
+  $('rc_off').textContent=`Lệch 1500µs: R:${sg(dR)} · P:${sg(dP)} · Y:${sg(dY)} (Gợi ý DB: R/P≥${sugRp}, Y≥${sugY})`;
+  for(let i=0;i<4;++i){$('escv'+i).textContent=d.esc[i];$('escf'+i).style.width=Math.max(0,Math.min(100,(d.esc[i]-1000)/10)).toFixed(1)+'%';}
+  $('vtpa').textContent=d.tpa.toFixed(2);
+
+  const [seq,gyRun,gyPct,lvRun,lvPct,mgRun,mgPct,mgPts]=d.cal;
+  $('seq_bar').style.width=(seq===1?Math.round(gyPct*0.15):seq>=2&&seq<=5?15+Math.round(mgPct*0.7):seq>=6&&seq<=7?85+Math.round(lvPct*0.15):seq===8?100:0)+'%';
+  $('gylv_bar').style.width=(gyRun?gyPct:(lvRun?lvPct:0))+'%';$('mag_bar').style.width=(mgRun?mgPct:0)+'%';$('mag_pts').textContent=mgPts;$('mag_stat').textContent=mgRun?`Đang thu (${mgPct}%)`:'Chờ';
+  if(d.ec){const [es,erem]=d.ec,eb=$('ec_banner'),ebar=$('ec_bar');if(es===1){eb.textContent='B1: MAX 2000 µs';eb.className='banner bad';ebar.style.width='100%';}else if(es===2){eb.textContent='B2: MIN 1000 µs';eb.className='banner warn';ebar.style.width='100%';}else if(es===3){eb.textContent=`AUTO MAX ${(erem/1000).toFixed(1)}s`;eb.className='banner bad';}else if(es===4){eb.textContent=`AUTO MIN ${(erem/1000).toFixed(1)}s`;eb.className='banner warn';}else{eb.textContent='ESC Calib đang tắt';eb.className='banner';ebar.style.width='0%';}}
+  if((lastSeq!==0&&seq===0)||(d.evId&&d.evId!==lastEvId)){if(d.evId&&d.evId!==lastEvId){if(d.ev)toast(d.ev,d.ev.includes('FAIL')||d.ev.includes('THAT BAI'));lastEvId=d.evId;}loadCfg(false);loadLogs(false);}
+  lastSeq=seq;
+}
+async function poll(){
+  try{const r=await fetch(base()+'/api/t',{cache:'no-store'});if(r.ok)upd(await r.json());}
+  catch(e){$('dot').className='dot';$('cst').textContent='Mất kết nối Wi-Fi';if(++failCnt>=6&&location.protocol!=='http:')$('cors_hint').style.display='block';}
+  pollTm=setTimeout(poll,100);
+}
+function reconnect(){clearTimeout(pollTm);failCnt=0;loadCfg(false);loadLogs(false);poll();}
+function goTab(idx){
+  if(String(idx)!=='3'&&motorPing)stopMotors();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===String(idx)));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===Number(idx)));
+  if(Number(idx)===5)drawMap();
+}
+$('nav').onclick=e=>{if(e.target.tagName!=='BUTTON')return;goTab(e.target.dataset.t);};
+buildControls();reconnect();
+
+let mapPts=[],mapSeq=0,mapSyncBusy=false,mapHome={v:false,lat:0,lon:0,arr:false},mapHold={lat:0,lon:0};
+let mapDrone={v:false,lat:0,lon:0,hdg:0,spd:0,alt:0,mode:0};
+let mapFollow='drone',mapZoomPxM=4.5,mapCenter={lat:0,lon:0},mapCsvMode=false,mapScrubIdx=0,mapPlayTm=null;
+const tileCache=new Map();
+
+function llToMeters(lat,lon,refLat,refLon){
+  const c=Math.cos(refLat*Math.PI/180);
+  return {n:(lat-refLat)*111319.5,e:(lon-refLon)*111319.5*c};
+}
+function metersToLl(dn,de,refLat,refLon){
+  const c=Math.cos(refLat*Math.PI/180)||1;
+  return {lat:refLat+dn/111319.5,lon:refLon+de/(111319.5*c)};
+}
+async function syncTrackFromFc(notify){
+  if(mapSyncBusy||mapCsvMode)return;
+  mapSyncBusy=true;
+  try{
+    let guard=0;
+    while(guard++<16){
+      const r=await fetch(base()+'/api/track?since='+mapSeq,{cache:'no-store'});
+      if(!r.ok)break;
+      const j=await r.json();
+      if(j.h)mapHome={v:!!j.h[0],lat:j.h[1],lon:j.h[2],arr:!!j.h[3]};
+      if(j.seq<mapSeq){mapPts=[];mapSeq=0;}
+      if(!j.pts||j.pts.length===0){mapSeq=Math.max(mapSeq,j.seq||0);break;}
+      for(const p of j.pts){
+        mapPts.push({seq:p[0],ms:p[1],lat:p[2],lon:p[3],alt:p[4],spd:p[5],hdg:p[6],mode:p[7]});
+        if(p[0]>mapSeq)mapSeq=p[0];
+      }
+      if(mapPts.length>1500)mapPts=mapPts.slice(-1500);
+      if(mapSeq>=(j.seq||0))break;
+    }
+    if(notify)toast(`Đã đồng bộ ${mapPts.length} điểm GPS`);
+    drawMap();
+  }catch(e){if(notify)toast('Lỗi đồng bộ Wi-Fi',true);}
+  mapSyncBusy=false;
+}
+function updMapLive(d){
+  if(mapCsvMode)return;
+  if(d.hm)mapHome={v:!!d.hm[0],lat:d.hm[1],lon:d.hm[2],arr:!!d.hm[5]};
+  if(d.hl)mapHold={lat:d.hl[0],lon:d.hl[1]};
+  const hdg=((d.mag[0]%360)+360)%360;
+  mapDrone={v:!!d.ok[5]&&(d.gps[3]!==0||d.gps[4]!==0),lat:d.gps[3],lon:d.gps[4],hdg,spd:d.gps[6],alt:d.baro[0],mode:d.mode?d.mode[1]:0};
+  if(d.tsq!==undefined){
+    if(d.tsq<mapSeq){mapPts=[];mapSeq=0;}
+    if(d.tsq>mapSeq&&!mapSyncBusy)syncTrackFromFc(false);
+  }
+  updateMapStats(d);
+  if($('t5').classList.contains('on'))drawMap();
+}
+function updateMapStats(d){
+  const pts=mapCsvMode?mapPts.slice(0,mapScrubIdx+1):mapPts;
+  let pathLen=0,maxD=0;
+  for(let i=0;i<pts.length;++i){
+    if(i>0){const q=llToMeters(pts[i].lat,pts[i].lon,pts[i-1].lat,pts[i-1].lon);pathLen+=Math.hypot(q.n,q.e);}
+    if(mapHome.v){const h=llToMeters(pts[i].lat,pts[i].lon,mapHome.lat,mapHome.lon);maxD=Math.max(maxD,Math.hypot(h.n,h.e));}
+  }
+  let distStr='–',brgStr='–',stStr=mapHome.v?(mapHome.arr?'ĐÃ TỚI HOME':'Khóa Home'):'Chờ GPS';
+  if(mapDrone.mode===2)stStr=mapHome.arr?'RTH: TỚI HOME':'RTH: ĐANG VỀ';
+  else if(mapDrone.mode===1)stStr='POS HOLD';
+  else if(d&&d.arm)stStr='ANGLE';
+  if(d&&d.hm&&d.hm[0]){distStr=d.hm[3].toFixed(1)+'m';brgStr=d.hm[4].toFixed(0)+'°';}
+  else if(mapHome.v&&mapDrone.v){const q=llToMeters(mapHome.lat,mapHome.lon,mapDrone.lat,mapDrone.lon);const dist=Math.hypot(q.n,q.e);let brg=Math.atan2(q.e,q.n)*180/Math.PI;if(brg<0)brg+=360;distStr=dist.toFixed(1)+'m';brgStr=brg.toFixed(0)+'°';}
+  $('mp_st').textContent=stStr;$('mp_dist').textContent=distStr;$('mp_brg').textContent=brgStr;
+  $('mp_path').textContent=`${pathLen.toFixed(0)}m/${maxD.toFixed(0)}m`;
+  $('mp_pts').textContent=String(pts.length);$('mp_src').textContent=mapCsvMode?'CSV':'WIFI SYNC';
+}
+function clearMapAll(){
+  if(mapCsvMode){exitCsvMap();return;}
+  mapPts=[];mapSeq=0;sendCmd('clear_track');drawMap();
+}
+function zoomMap(f){mapZoomPxM=Math.max(0.25,Math.min(40,mapZoomPxM*f));drawMap();}
+function fitMapTrack(){
+  const pts=mapPts.slice();if(mapHome.v)pts.push({lat:mapHome.lat,lon:mapHome.lon});if(mapDrone.v)pts.push({lat:mapDrone.lat,lon:mapDrone.lon});
+  if(!pts.length)return;
+  let minLat=1e9,maxLat=-1e9,minLon=1e9,maxLon=-1e9;
+  for(const p of pts){minLat=Math.min(minLat,p.lat);maxLat=Math.max(maxLat,p.lat);minLon=Math.min(minLon,p.lon);maxLon=Math.max(maxLon,p.lon);}
+  mapCenter={lat:(minLat+maxLat)/2,lon:(minLon+maxLon)/2};mapFollow='none';
+  const span=llToMeters(maxLat,maxLon,minLat,minLon),cv=$('map_cv'),maxSpan=Math.max(span.n,span.e,12);
+  mapZoomPxM=Math.max(0.3,Math.min(25,Math.min(cv.width,cv.height)*0.72/maxSpan));
+  drawMap();
+}
+function loadTile(type,z,x,y){
+  const maxT=1<<z;if(y<0||y>=maxT)return null;const wx=((x%maxT)+maxT)%maxT;
+  const key=`${type}/${z}/${wx}/${y}`;
+  if(tileCache.has(key))return tileCache.get(key);
+  const img=new Image(),ent={img,st:'load'};tileCache.set(key,ent);
+  if(tileCache.size>140){tileCache.delete(tileCache.keys().next().value);}
+  img.onload=()=>{ent.st='ok';if($('t5').classList.contains('on'))drawMap();};
+  img.onerror=()=>{ent.st='err';};
+  img.src=(type==='sat')?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wx}`
+                       :`https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
+  return ent;
+}
+function drawMap(){
+  const cv=$('map_cv');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.fillStyle='#0c1117';ctx.fillRect(0,0,W,H);
+  const pts=mapCsvMode?mapPts.slice(0,mapScrubIdx+1):mapPts;
+  const curDrone=mapCsvMode&&pts.length?{v:true,...pts[pts.length-1]}:mapDrone;
+  if(mapFollow==='drone'&&curDrone.v)mapCenter={lat:curDrone.lat,lon:curDrone.lon};
+  else if(mapFollow==='home'&&mapHome.v)mapCenter={lat:mapHome.lat,lon:mapHome.lon};
+  else if(!mapCenter.lat&&(curDrone.v||mapHome.v))mapCenter=curDrone.v?{lat:curDrone.lat,lon:curDrone.lon}:{lat:mapHome.lat,lon:mapHome.lon};
+  if(!mapCenter.lat){ctx.fillStyle='#8b949e';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('Chờ GPS Fix hoặc mở file .csv...',W/2,H/2);ctx.textAlign='left';return;}
+
+  const refLat=mapCenter.lat,refLon=mapCenter.lon;
+  const toXY=(lat,lon)=>{const m=llToMeters(lat,lon,refLat,refLon);return {x:W/2+m.e*mapZoomPxM,y:H/2-m.n*mapZoomPxM};};
+  const bg=$('mp_bg').value;
+  if(bg==='sat'||bg==='osm'){
+    const cosL=Math.cos(refLat*Math.PI/180),z=Math.max(13,Math.min(19,Math.round(Math.log2(mapZoomPxM*156543.03392*cosL))));
+    const tilePx=(156543.03392*cosL/(1<<z))*256*mapZoomPxM,n=1<<z,latR=refLat*Math.PI/180;
+    const fx=(refLon+180)/360*n,fy=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;
+    const cx=Math.floor(fx),cy=Math.floor(fy),ox=W/2-(fx-cx)*tilePx,oy=H/2-(fy-cy)*tilePx;
+    const rx=Math.ceil(W/(2*tilePx))+1,ry=Math.ceil(H/(2*tilePx))+1;
+    for(let dx=-rx;dx<=rx;++dx)for(let dy=-ry;dy<=ry;++dy){
+      const ent=loadTile(bg,z,cx+dx,cy+dy);
+      if(ent&&ent.st==='ok')ctx.drawImage(ent.img,ox+dx*tilePx,oy+dy*tilePx,tilePx+0.6,tilePx+0.6);
+    }
+    ctx.fillStyle='rgba(8,12,18,0.22)';ctx.fillRect(0,0,W,H);
+  }
+  const rawStep=80/mapZoomPxM,step=[1,2,5,10,20,50,100,200,500].find(s=>s>=rawStep)||500;
+  ctx.strokeStyle=(bg==='off')?'rgba(148,163,184,0.16)':'rgba(255,255,255,0.15)';ctx.lineWidth=1;
+  const hW=W/(2*mapZoomPxM),hH=H/(2*mapZoomPxM);
+  for(let e=Math.floor(-hW/step)*step;e<=hW;e+=step){const x=W/2+e*mapZoomPxM;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let n=Math.floor(-hH/step)*step;n<=hH;n+=step){const y=H/2-n*mapZoomPxM;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='#ffbb00';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(14,H-16);ctx.lineTo(14+step*mapZoomPxM,H-16);ctx.stroke();
+  ctx.fillStyle='#ffbb00';ctx.font='11px monospace';ctx.fillText(`${step}m`,14,H-22);
+
+  if(mapHome.v){
+    const hp=toXY(mapHome.lat,mapHome.lon);
+    ctx.strokeStyle='rgba(63,185,80,0.45)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+    [2,10,25].forEach(rM=>{const rp=rM*mapZoomPxM;if(rp>6&&rp<W){ctx.beginPath();ctx.arc(hp.x,hp.y,rp,0,Math.PI*2);ctx.stroke();}});
+    ctx.setLineDash([]);
+    if(curDrone.v){const dp=toXY(curDrone.lat,curDrone.lon);ctx.strokeStyle='rgba(245,158,11,0.7)';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hp.x,hp.y);ctx.lineTo(dp.x,dp.y);ctx.stroke();ctx.setLineDash([]);}
+    ctx.fillStyle='#2ea043';ctx.beginPath();ctx.arc(hp.x,hp.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('H',hp.x,hp.y+4);ctx.textAlign='left';
+  }
+  if(!mapCsvMode&&(mapHold.lat!==0||mapHold.lon!==0)&&(curDrone.mode===1||curDrone.mode===2)){
+    const tp=toXY(mapHold.lat,mapHold.lon);ctx.strokeStyle='#38bdf8';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tp.x-7,tp.y);ctx.lineTo(tp.x+7,tp.y);ctx.moveTo(tp.x,tp.y-7);ctx.lineTo(tp.x,tp.y+7);ctx.stroke();
+  }
+  if(pts.length>1){
+    const clrs=['#3fb950','#38bdf8','#f59e0b'];ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';
+    for(let i=1;i<pts.length;++i){const p0=toXY(pts[i-1].lat,pts[i-1].lon),p1=toXY(pts[i].lat,pts[i].lon);ctx.strokeStyle=clrs[pts[i].mode]||clrs[0];ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.stroke();}
+  }
+  if(curDrone.v){
+    const dp=toXY(curDrone.lat,curDrone.lon);ctx.save();ctx.translate(dp.x,dp.y);ctx.rotate(curDrone.hdg*Math.PI/180);
+    ctx.fillStyle=curDrone.mode===2?'#f59e0b':(curDrone.mode===1?'#38bdf8':'#ffbb00');ctx.strokeStyle='#111';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,9);ctx.lineTo(0,4);ctx.lineTo(-9,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
+}
+(()=>{
+  const cv=$('map_cv');let drag=false,lx=0,ly=0;
+  cv.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);};
+  cv.onpointerup=()=>{drag=false;};
+  cv.onpointermove=e=>{
+    if(!drag||!mapCenter.lat)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    const rect=cv.getBoundingClientRect(),scX=cv.width/rect.width,scY=cv.height/rect.height;
+    mapFollow='none';mapCenter=metersToLl((dy*scY)/mapZoomPxM,-(dx*scX)/mapZoomPxM,mapCenter.lat,mapCenter.lon);drawMap();
+  };
+})();
+function loadBbParsedToMap(){
+  if(!bbParsed||!bbParsed.rows.length){toast('Chưa có log',true);return;}
+  const idx={};bbParsed.hdr.forEach((h,i)=>idx[h.trim()]=i);
+  const iT=idx.t_ms,iLat=idx.gps_lat,iLon=idx.gps_lon,iAlt=idx.baro_alt_m,iSpd=idx.gps_spd_kmh,iHdg=idx.mag_hdg_deg,iFix=idx.gps_fix,iPh=idx.pos_hold,iCh5=idx.ch5;
+  if(iLat===undefined||iLon===undefined){toast('CSV thiếu gps_lat/gps_lon',true);return;}
+  const out=[];let lastMs=-9999,lastM=-1;
+  for(const r of bbParsed.rows){
+    const lat=r[iLat],lon=r[iLon],fix=iFix!==undefined?r[iFix]:1;
+    if(!fix||(lat===0&&lon===0))continue;
+    const ms=r[iT]||0,ph=iPh!==undefined?r[iPh]:0,ch5=iCh5!==undefined?r[iCh5]:1000;
+    const m=(ph>0)?((ch5>=1750)?2:1):0;
+    if(out.length===0||(ms-lastMs)>=400||m!==lastM){
+      out.push({seq:out.length+1,ms,lat,lon,alt:iAlt!==undefined?r[iAlt]:0,spd:iSpd!==undefined?r[iSpd]:0,hdg:iHdg!==undefined?r[iHdg]:0,mode:m});
+      lastMs=ms;lastM=m;
+    }
+  }
+  if(!out.length){toast('Chưa có GPS Fix trong CSV',true);return;}
+  clearInterval(mapPlayTm);mapPlayTm=null;mapCsvMode=true;mapPts=out;mapHome={v:true,lat:out[0].lat,lon:out[0].lon,arr:false};mapScrubIdx=out.length-1;
+  $('mp_scrub').max=String(out.length-1);$('mp_scrub').value=String(out.length-1);
+  $('mp_scrub').style.display='block';$('mp_play').style.display='inline-block';$('mp_live_btn').style.display='inline-block';
+  goTab(5);fitMapTrack();updateMapStats(null);toast(`Đã nạp ${out.length} điểm lên Map`);
+}
+function loadCsvFileMap(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const txt=String(fr.result||''),lines=txt.split(/\r?\n/).filter(l=>l&&!l.startsWith('#'));
+    if(lines.length<2){toast('CSV trống',true);return;}
+    const hdr=lines[0].split(','),rows=[];for(let i=1;i<lines.length;++i){const c=lines[i].split(',').map(Number);if(c.length>=hdr.length)rows.push(c);}
+    bbParsed={id:f.name,hdr,rows};loadBbParsedToMap();
+  };
+  fr.readAsText(f);inp.value='';
+}
+function onMapScrub(v){mapScrubIdx=Number(v);updateMapStats(null);drawMap();}
+function toggleMapPlay(){
+  if(mapPlayTm){clearInterval(mapPlayTm);mapPlayTm=null;return;}
+  if(mapScrubIdx>=mapPts.length-1)mapScrubIdx=0;
+  mapPlayTm=setInterval(()=>{if(mapScrubIdx>=mapPts.length-1){clearInterval(mapPlayTm);mapPlayTm=null;return;}mapScrubIdx++;$('mp_scrub').value=String(mapScrubIdx);updateMapStats(null);drawMap();},120);
+}
+function exitCsvMap(){
+  clearInterval(mapPlayTm);mapPlayTm=null;mapCsvMode=false;mapPts=[];mapSeq=0;
+  $('mp_scrub').style.display='none';$('mp_play').style.display='none';$('mp_live_btn').style.display='none';
+  syncTrackFromFc(false);updateMapStats(null);drawMap();
+}
+</script>
+</body>
+</html>

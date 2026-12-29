@@ -1,0 +1,409 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1018"/>
+      <stop offset="100%" stop-color="#111824"/>
+    </linearGradient>
+    <linearGradient id="mcuGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a2434"/>
+      <stop offset="100%" stop-color="#121a26"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7" opacity="0.55"/>
+    </pattern>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#06b6d4"/>
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="980" fill="url(#bgGrad)"/>
+  <rect width="1600" height="980" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="1544" height="78" rx="12" fill="#141c28" stroke="#293548" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="28" y="20" width="8" height="78" rx="4" fill="#f59e0b"/>
+  <text x="54" y="53" fill="#f8fafc" font-size="25" font-weight="800" letter-spacing="0.3">QuadX_FC — ESP32-S3 Flight Controller Hardware &amp; Wiring Diagram</text>
+  <text x="54" y="79" fill="#94a3b8" font-size="13.5" font-weight="500">Custom Dual-Core Bare-Metal Flight Stack · Core 1: 400 Hz Cascade PID / Complementary Filter / QuadX Mixer · Core 0: GPS / Sensors / Wi-Fi API / Blackbox</text>
+
+  <!-- Header Badges -->
+  <g font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">
+    <rect x="1115" y="34" width="128" height="24" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="1179" y="50" fill="#38bdf8" text-anchor="middle">ESP32-S3-N8</text>
+    <rect x="1253" y="34" width="110" height="24" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+    <text x="1308" y="50" fill="#10b981" text-anchor="middle">400 Hz LOOP</text>
+    <rect x="1373" y="34" width="180" height="24" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+    <text x="1463" y="50" fill="#f59e0b" text-anchor="middle">GPS + RTH + BLACKBOX</text>
+    <text x="1550" y="81" fill="#64748b" text-anchor="end" font-size="11">Firmware Reference: QuadX_FC/config.h</text>
+  </g>
+
+  <!-- ==================== WIRING PATHS (BEHIND CARDS) ==================== -->
+  <!-- I2C0 Bus Trunk (Amber #f59e0b) from ESP32 GPIO1 (y=248) & GPIO2 (y=276) to Sensor Cluster -->
+  <g fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- SDA GPIO1 -->
+    <path d="M 605 248 H 505 V 206 H 410" stroke="#f59e0b"/>
+    <path d="M 505 206 V 326 H 410" stroke="#f59e0b"/>
+    <path d="M 505 326 V 446 H 410" stroke="#f59e0b"/>
+    <!-- SCL GPIO2 -->
+    <path d="M 605 276 H 485 V 230 H 410" stroke="#fb923c" stroke-dasharray="6,3"/>
+    <path d="M 485 230 V 350 H 410" stroke="#fb923c" stroke-dasharray="6,3"/>
+    <path d="M 485 350 V 470 H 410" stroke="#fb923c" stroke-dasharray="6,3"/>
+    <!-- Junction dots for I2C0 -->
+    <circle cx="505" cy="206" r="4" fill="#f59e0b"/><circle cx="505" cy="326" r="4" fill="#f59e0b"/>
+    <circle cx="485" cy="230" r="4" fill="#fb923c"/><circle cx="485" cy="350" r="4" fill="#fb923c"/>
+
+    <!-- GPS NEO-6M UART1 (Cyan #06b6d4): GPIO16 RX1 <- GPS TX, GPIO15 TX1 -> GPS RX -->
+    <path d="M 410 578 H 472 V 366 H 605" stroke="#06b6d4" marker-end="url(#arrowCyan)"/>
+    <path d="M 605 338 H 452 V 604 H 410" stroke="#22d3ee" stroke-dasharray="6,3" marker-end="url(#arrowCyan)"/>
+
+    <!-- RC Receiver SBUS UART2 (Violet #a855f7): RX SBUS -> GPIO17 -->
+    <path d="M 410 738 H 525 V 410 H 605" stroke="#a855f7" stroke-width="3" marker-end="url(#arrowViolet)"/>
+
+    <!-- Wire1 I2C1 OLED (Cyan #38bdf8): GPIO9 SDA, GPIO8 SCL -->
+    <path d="M 995 360 H 1122 V 586 H 1190" stroke="#38bdf8"/>
+    <path d="M 995 388 H 1106 V 612 H 1190" stroke="#7dd3fc" stroke-dasharray="6,3"/>
+
+    <!-- 3 Buttons (Amber/Gold #eab308): GPIO4, GPIO5, GPIO21 -->
+    <path d="M 995 436 H 1138 V 720 H 1190" stroke="#eab308"/>
+    <path d="M 995 464 H 1124 V 744 H 1190" stroke="#eab308"/>
+    <path d="M 995 492 H 1110 V 768 H 1190" stroke="#eab308"/>
+
+    <!-- 3 External Nav LEDs (Rose #ec4899): GPIO10, GPIO11, GPIO14 -->
+    <path d="M 995 540 H 1094 V 838 H 1190" stroke="#ec4899"/>
+    <path d="M 995 568 H 1080 V 862 H 1190" stroke="#ec4899"/>
+    <path d="M 995 596 H 1066 V 886 H 1190" stroke="#ec4899"/>
+
+    <!-- 4x ESC PWM 400Hz (Green #10b981): GPIO7 FL, GPIO12 FR, GPIO6 BL, GPIO13 BR -->
+    <path d="M 995 220 H 1075 V 176 H 1190" stroke="#10b981" marker-end="url(#arrowGreen)"/>
+    <path d="M 995 248 H 1092 V 256 H 1190" stroke="#10b981" marker-end="url(#arrowGreen)"/>
+    <path d="M 995 276 H 1108 V 336 H 1190" stroke="#10b981" marker-end="url(#arrowGreen)"/>
+    <path d="M 995 304 H 1124 V 416 H 1190" stroke="#10b981" marker-end="url(#arrowGreen)"/>
+
+    <!-- Power Distribution Lines (Red #ef4444 = 5V/VBAT, Blue #3b82f6 = 3.3V) -->
+    <!-- 3S LiPo -> ESCs (VBAT) -->
+    <path d="M 970 762 H 1038 V 480 H 1190" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrowRed)"/>
+    <!-- 5V BEC -> ESP32-S3 5V + RX 5V -->
+    <path d="M 800 715 V 656" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+    <path d="M 645 790 H 410" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="5,3"/>
+    <!-- 3.3V Rail -> Sensors & OLED -->
+    <path d="M 645 860 H 558 V 505 H 434 V 182 H 410" stroke="#3b82f6" stroke-width="2.2"/>
+    <path d="M 434 302 H 410" stroke="#3b82f6" stroke-width="2.2"/>
+    <path d="M 434 422 H 410" stroke="#3b82f6" stroke-width="2.2"/>
+    <path d="M 434 554 H 410" stroke="#3b82f6" stroke-width="2.2"/>
+    <circle cx="434" cy="302" r="3.5" fill="#3b82f6"/><circle cx="434" cy="422" r="3.5" fill="#3b82f6"/><circle cx="434" cy="554" r="3.5" fill="#3b82f6"/>
+    <path d="M 970 860 H 1052 V 636 H 1190" stroke="#3b82f6" stroke-width="2.2"/>
+  </g>
+
+  <!-- Wire Bus Labels on Trunks -->
+  <g font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">
+    <rect x="442" y="122" width="128" height="22" rx="5" fill="#18202c" stroke="#f59e0b" stroke-width="1"/>
+    <text x="506" y="137" fill="#f59e0b" text-anchor="middle">I2C0 (400 kHz)</text>
+
+    <rect x="458" y="616" width="114" height="22" rx="5" fill="#18202c" stroke="#06b6d4" stroke-width="1"/>
+    <text x="515" y="631" fill="#06b6d4" text-anchor="middle">UART1 (9600)</text>
+
+    <rect x="434" y="670" width="136" height="22" rx="5" fill="#18202c" stroke="#a855f7" stroke-width="1"/>
+    <text x="502" y="685" fill="#c084fc" text-anchor="middle">SBUS (100k 8E2)</text>
+
+    <rect x="1032" y="122" width="126" height="22" rx="5" fill="#18202c" stroke="#10b981" stroke-width="1"/>
+    <text x="1095" y="137" fill="#10b981" text-anchor="middle">PWM 400 Hz</text>
+
+    <rect x="1034" y="346" width="114" height="22" rx="5" fill="#18202c" stroke="#38bdf8" stroke-width="1"/>
+    <text x="1091" y="361" fill="#38bdf8" text-anchor="middle">I2C1 (Wire1)</text>
+  </g>
+
+  <!-- ==================== LEFT COLUMN: SENSORS & RX ==================== -->
+  <!-- I2C0 Group Header Box -->
+  <rect x="28" y="122" width="394" height="378" rx="12" fill="#131b27" stroke="#f59e0b" stroke-width="1.3" stroke-opacity="0.65" filter="url(#cardShadow)"/>
+  <rect x="28" y="122" width="394" height="32" rx="12" fill="#231c12"/>
+  <text x="44" y="143" fill="#fbbf24" font-size="13.5" font-weight="800">I2C0 SHARED SENSOR BUS (3.3V · FreeRTOS Mutex)</text>
+
+  <!-- MPU6050 -->
+  <rect x="44" y="166" width="366" height="96" rx="8" fill="#192332" stroke="#334155" stroke-width="1.2"/>
+  <text x="58" y="188" fill="#f8fafc" font-size="15" font-weight="700">MPU6050 (6-Axis IMU)</text>
+  <rect x="242" y="172" width="70" height="20" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="277" y="186" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">0x68</text>
+  <text x="58" y="210" fill="#94a3b8" font-size="12">400 Hz Gyro + Accel · Biquad LPF</text>
+  <text x="58" y="230" fill="#94a3b8" font-size="12">Hardware Tie: <tspan fill="#cbd5e1" font-weight="600">AD0 → GND</tspan></text>
+  <text x="58" y="249" fill="#60a5fa" font-size="11.5" font-family="ui-monospace, monospace">VCC: 3V3 · GND: Common</text>
+  <g text-anchor="end" font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="400" y="186" fill="#60a5fa">VCC (3V3)</text>
+    <text x="400" y="210" fill="#fbbf24">SDA</text>
+    <text x="400" y="234" fill="#fb923c">SCL</text>
+  </g>
+  <circle cx="410" cy="182" r="4.5" fill="#3b82f6"/><circle cx="410" cy="206" r="4.5" fill="#f59e0b"/><circle cx="410" cy="230" r="4.5" fill="#fb923c"/>
+
+  <!-- QMC5883P -->
+  <rect x="44" y="284" width="366" height="96" rx="8" fill="#192332" stroke="#334155" stroke-width="1.2"/>
+  <text x="58" y="306" fill="#f8fafc" font-size="15" font-weight="700">QMC5883P (3-Axis Compass)</text>
+  <rect x="268" y="290" width="44" height="20" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="290" y="304" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">0x2C</text>
+  <text x="58" y="328" fill="#94a3b8" font-size="12">50 Hz Heading Fusion · 3D NVS Calibrated</text>
+  <text x="58" y="348" fill="#94a3b8" font-size="12">Drives Yaw Hold &amp; World Frame PosHold/RTH</text>
+  <text x="58" y="367" fill="#60a5fa" font-size="11.5" font-family="ui-monospace, monospace">VCC: 3V3 · Orient: #8</text>
+  <g text-anchor="end" font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="400" y="306" fill="#60a5fa">VCC (3V3)</text>
+    <text x="400" y="330" fill="#fbbf24">SDA</text>
+    <text x="400" y="354" fill="#fb923c">SCL</text>
+  </g>
+  <circle cx="410" cy="302" r="4.5" fill="#3b82f6"/><circle cx="410" cy="326" r="4.5" fill="#f59e0b"/><circle cx="410" cy="350" r="4.5" fill="#fb923c"/>
+
+  <!-- BMP280 -->
+  <rect x="44" y="404" width="366" height="84" rx="8" fill="#192332" stroke="#334155" stroke-width="1.2"/>
+  <text x="58" y="426" fill="#f8fafc" font-size="15" font-weight="700">BMP280 (Barometer HW-611)</text>
+  <rect x="266" y="410" width="46" height="20" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="289" y="424" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">0x76</text>
+  <text x="58" y="448" fill="#94a3b8" font-size="12">40 Hz Barometric Alt, hPa &amp; Temp Telemetry</text>
+  <text x="58" y="468" fill="#60a5fa" font-size="11.5" font-family="ui-monospace, monospace">VCC: 3V3 · SDO → GND (or 0x77)</text>
+  <g text-anchor="end" font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="400" y="426" fill="#60a5fa">VCC (3V3)</text>
+    <text x="400" y="450" fill="#fbbf24">SDA</text>
+    <text x="400" y="474" fill="#fb923c">SCL</text>
+  </g>
+  <circle cx="410" cy="422" r="4.5" fill="#3b82f6"/><circle cx="410" cy="446" r="4.5" fill="#f59e0b"/><circle cx="410" cy="470" r="4.5" fill="#fb923c"/>
+
+  <!-- GPS NEO-6M -->
+  <rect x="28" y="518" width="382" height="114" rx="12" fill="#131b27" stroke="#06b6d4" stroke-width="1.4" filter="url(#cardShadow)"/>
+  <rect x="28" y="518" width="382" height="30" rx="12" fill="#0d262e"/>
+  <text x="44" y="538" fill="#22d3ee" font-size="13.5" font-weight="800">GPS u-blox NEO-6M (NMEA · 9600 baud)</text>
+  <text x="44" y="566" fill="#f8fafc" font-size="13" font-weight="600">Position Hold (0.43 m calm) &amp; Return To Home</text>
+  <text x="44" y="587" fill="#94a3b8" font-size="12">Crossed UART1: <tspan fill="#22d3ee" font-weight="600">GPS TX → GPIO16 · GPS RX ← GPIO15</tspan></text>
+  <text x="44" y="608" fill="#60a5fa" font-size="11.5" font-family="ui-monospace, monospace">Ceramic Patch Antenna Clear of 2.4GHz RF</text>
+  <g text-anchor="end" font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="400" y="558" fill="#60a5fa">VCC (3V3)</text>
+    <text x="400" y="582" fill="#06b6d4">TX OUT</text>
+    <text x="400" y="608" fill="#22d3ee">RX IN</text>
+  </g>
+  <circle cx="410" cy="554" r="4.5" fill="#3b82f6"/><circle cx="410" cy="578" r="4.5" fill="#06b6d4"/><circle cx="410" cy="604" r="4.5" fill="#22d3ee"/>
+
+  <!-- RX MC7RE V2 / MC7RB -->
+  <rect x="28" y="652" width="382" height="170" rx="12" fill="#131b27" stroke="#a855f7" stroke-width="1.4" filter="url(#cardShadow)"/>
+  <rect x="28" y="652" width="382" height="30" rx="12" fill="#231433"/>
+  <text x="44" y="672" fill="#d8b4fe" font-size="13.5" font-weight="800">RC RECEIVER MC7RB / MC7RE V2 (SBUS)</text>
+  <text x="44" y="700" fill="#f8fafc" font-size="13" font-weight="600">Microzone 6C · 2.4 GHz S-FHSS · Single-Wire SBUS</text>
+  <text x="44" y="721" fill="#94a3b8" font-size="12">UART2 @ 100k 8E2 · <tspan fill="#d8b4fe" font-weight="600">HW Inverted inside ESP32-S3</tspan></text>
+  <text x="44" y="742" fill="#94a3b8" font-size="12">CH1–4: R/P/T/Y · CH5: Angle/Pos/RTH · CH6: ARM</text>
+  <text x="44" y="763" fill="#94a3b8" font-size="12">Failsafe Timeout: 250 ms → Controlled Descent</text>
+  <text x="44" y="803" fill="#f87171" font-size="11.5" font-family="ui-monospace, monospace">Power: 5V BEC + Common GND</text>
+  <g text-anchor="end" font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="400" y="742" fill="#c084fc">SBUS OUT</text>
+    <text x="400" y="794" fill="#f87171">VCC (5V)</text>
+  </g>
+  <circle cx="410" cy="738" r="4.5" fill="#a855f7"/><circle cx="410" cy="790" r="4.5" fill="#ef4444"/>
+
+  <!-- ==================== CENTER COLUMN: ESP32-S3 MCU & POWER ==================== -->
+  <rect x="605" y="138" width="390" height="518" rx="14" fill="url(#mcuGrad)" stroke="#38bdf8" stroke-width="2" filter="url(#cardShadow)"/>
+  <rect x="605" y="138" width="390" height="44" rx="14" fill="#16283d"/>
+  <text x="800" y="164" fill="#f8fafc" font-size="17" font-weight="800" text-anchor="middle">ESP32-S3-DevKitC-1-N8</text>
+  <text x="800" y="179" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">240 MHz Dual-Core · 8MB Flash · Wi-Fi AP</text>
+
+  <!-- Internal Architecture Mini-Boxes inside MCU -->
+  <rect x="702" y="198" width="186" height="106" rx="8" fill="#0f172a" stroke="#293548" stroke-width="1.2"/>
+  <text x="795" y="218" fill="#38bdf8" font-size="11.5" font-weight="800" text-anchor="middle">CORE 1 — 400 Hz REALTIME</text>
+  <text x="795" y="238" fill="#cbd5e1" font-size="11" text-anchor="middle">Cascade PID (Angle → Rate)</text>
+  <text x="795" y="256" fill="#cbd5e1" font-size="11" text-anchor="middle">3D Comp Filter + Mag Fusion</text>
+  <text x="795" y="274" fill="#cbd5e1" font-size="11" text-anchor="middle">GPS PosHold / RTH + QuadX Mix</text>
+  <text x="795" y="292" fill="#94a3b8" font-size="10.5" text-anchor="middle">RAM Blackbox Buffer (QBX3)</text>
+
+  <rect x="702" y="316" width="186" height="106" rx="8" fill="#0f172a" stroke="#293548" stroke-width="1.2"/>
+  <text x="795" y="336" fill="#fbbf24" font-size="11.5" font-weight="800" text-anchor="middle">CORE 0 — SYSTEM &amp; COMMS</text>
+  <text x="795" y="356" fill="#cbd5e1" font-size="11" text-anchor="middle">GPS, QMC5883P, BMP280 Read</text>
+  <text x="795" y="374" fill="#cbd5e1" font-size="11" text-anchor="middle">Wi-Fi AP "QuadX-FC-S3"</text>
+  <text x="795" y="392" fill="#cbd5e1" font-size="11" text-anchor="middle">NVS Flash &amp; LittleFS Logs</text>
+  <text x="795" y="410" fill="#94a3b8" font-size="10.5" text-anchor="middle">OLED Menu, Nav LEDs &amp; CLI</text>
+
+  <!-- Onboard Features Strip -->
+  <rect x="702" y="434" width="186" height="72" rx="8" fill="#0f172a" stroke="#ec4899" stroke-width="1"/>
+  <text x="795" y="454" fill="#f472b6" font-size="11" font-weight="800" text-anchor="middle">ONBOARD PERIPHERALS</text>
+  <text x="795" y="473" fill="#e2e8f0" font-size="10.5" text-anchor="middle" font-family="ui-monospace, monospace">GPIO48 · WS2812 RGB LED</text>
+  <text x="795" y="492" fill="#94a3b8" font-size="10.5" text-anchor="middle" font-family="ui-monospace, monospace">UART0 · USB @ 115200</text>
+
+  <!-- Safety Warning inside MCU -->
+  <rect x="702" y="518" width="186" height="60" rx="8" fill="#1f1518" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="795" y="538" fill="#fca5a5" font-size="11" font-weight="800" text-anchor="middle">3.3V LOGIC ONLY MCU</text>
+  <text x="795" y="555" fill="#cbd5e1" font-size="10.5" text-anchor="middle">No 5V on GPIO pins!</text>
+  <text x="795" y="570" fill="#94a3b8" font-size="10" text-anchor="middle">Common GND across All</text>
+
+  <!-- MCU Bottom Power Ports -->
+  <rect x="742" y="616" width="116" height="28" rx="6" fill="#2a1517" stroke="#ef4444" stroke-width="1.4"/>
+  <text x="800" y="634" fill="#fca5a5" font-size="11.5" font-weight="800" text-anchor="middle" font-family="ui-monospace, monospace">5V IN + GND</text>
+  <circle cx="800" cy="656" r="5" fill="#ef4444"/>
+
+  <!-- MCU Left Pin Labels -->
+  <g font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">
+    <circle cx="605" cy="248" r="4.5" fill="#f59e0b"/><text x="616" y="252" fill="#fbbf24">GPIO1  SDA0</text>
+    <circle cx="605" cy="276" r="4.5" fill="#fb923c"/><text x="616" y="280" fill="#fb923c">GPIO2  SCL0</text>
+    <circle cx="605" cy="338" r="4.5" fill="#22d3ee"/><text x="616" y="342" fill="#22d3ee">GPIO15 TX1</text>
+    <circle cx="605" cy="366" r="4.5" fill="#06b6d4"/><text x="616" y="370" fill="#06b6d4">GPIO16 RX1</text>
+    <circle cx="605" cy="410" r="4.5" fill="#a855f7"/><text x="616" y="414" fill="#d8b4fe">GPIO17 RX2</text>
+  </g>
+
+  <!-- MCU Right Pin Labels -->
+  <g font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">
+    <circle cx="995" cy="220" r="4.5" fill="#10b981"/><text x="984" y="224" fill="#34d399">FL  GPIO7</text>
+    <circle cx="995" cy="248" r="4.5" fill="#10b981"/><text x="984" y="252" fill="#34d399">FR  GPIO12</text>
+    <circle cx="995" cy="276" r="4.5" fill="#10b981"/><text x="984" y="280" fill="#34d399">BL  GPIO6</text>
+    <circle cx="995" cy="304" r="4.5" fill="#10b981"/><text x="984" y="308" fill="#34d399">BR  GPIO13</text>
+
+    <circle cx="995" cy="360" r="4.5" fill="#38bdf8"/><text x="984" y="364" fill="#38bdf8">SDA1 GPIO9</text>
+    <circle cx="995" cy="388" r="4.5" fill="#7dd3fc"/><text x="984" y="392" fill="#7dd3fc">SCL1 GPIO8</text>
+
+    <circle cx="995" cy="436" r="4.5" fill="#eab308"/><text x="984" y="440" fill="#facc15">BTN_UP GPIO4</text>
+    <circle cx="995" cy="464" r="4.5" fill="#eab308"/><text x="984" y="468" fill="#facc15">BTN_DN GPIO5</text>
+    <circle cx="995" cy="492" r="4.5" fill="#eab308"/><text x="984" y="496" fill="#facc15">BTN_OK GPIO21</text>
+
+    <circle cx="995" cy="540" r="4.5" fill="#ec4899"/><text x="984" y="544" fill="#f472b6">LED_FR GPIO10</text>
+    <circle cx="995" cy="568" r="4.5" fill="#ec4899"/><text x="984" y="572" fill="#f472b6">LED_RR GPIO11</text>
+    <circle cx="995" cy="596" r="4.5" fill="#ec4899"/><text x="984" y="600" fill="#f472b6">STROBE GPIO14</text>
+  </g>
+
+  <!-- POWER DISTRIBUTION CARD (BOTTOM CENTER) -->
+  <rect x="645" y="715" width="325" height="175" rx="12" fill="#131b27" stroke="#ef4444" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="645" y="715" width="325" height="30" rx="12" fill="#2b1417"/>
+  <text x="807" y="735" fill="#fca5a5" font-size="13.5" font-weight="800" text-anchor="middle">POWER DISTRIBUTION ARCHITECTURE</text>
+  <circle cx="800" cy="715" r="4.5" fill="#ef4444"/>
+  <circle cx="645" cy="860" r="4.5" fill="#3b82f6"/>
+  <circle cx="645" cy="790" r="4.5" fill="#ef4444"/>
+  <circle cx="970" cy="762" r="4.5" fill="#ef4444"/>
+  <circle cx="970" cy="860" r="4.5" fill="#3b82f6"/>
+
+  <text x="662" y="766" fill="#f8fafc" font-size="13" font-weight="700">1. Main Battery: <tspan fill="#f87171">3S LiPo (11.1–12.6V)</tspan></text>
+  <text x="676" y="786" fill="#94a3b8" font-size="12">→ Feeds 4× BLDC ESCs directly (High-Current Bus)</text>
+  <text x="662" y="810" fill="#f8fafc" font-size="13" font-weight="700">2. Regulated 5V Rail: <tspan fill="#f87171">ESC / External 5V BEC</tspan></text>
+  <text x="676" y="830" fill="#94a3b8" font-size="12">→ Powers ESP32-S3 (5V IN) &amp; RC Receiver (5V)</text>
+  <text x="662" y="854" fill="#f8fafc" font-size="13" font-weight="700">3. Clean 3.3V Rail: <tspan fill="#60a5fa">ESP32-S3 Onboard LDO</tspan></text>
+  <text x="676" y="874" fill="#94a3b8" font-size="12">→ Powers MPU6050, QMC5883P, BMP280, GPS, OLED</text>
+
+  <!-- ==================== RIGHT COLUMN: PROPULSION, OLED, BUTTONS, LEDs ==================== -->
+  <!-- QuadX ESC & Motors Box -->
+  <rect x="1190" y="122" width="382" height="388" rx="12" fill="#131b27" stroke="#10b981" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="1190" y="122" width="382" height="30" rx="12" fill="#0f2920"/>
+  <text x="1206" y="142" fill="#34d399" font-size="13.5" font-weight="800">4× ESC &amp; QUAD-X PROPULSION (PWM 400 Hz)</text>
+
+  <!-- 4 ESC Channels -->
+  <g font-size="12">
+    <rect x="1204" y="162" width="194" height="62" rx="7" fill="#182230" stroke="#2d3b4e"/>
+    <text x="1216" y="182" fill="#34d399" font-weight="800" font-family="ui-monospace, monospace">ESC 1 · FL (CW)</text>
+    <text x="1216" y="201" fill="#e2e8f0">Front-Left · GPIO7</text>
+    <text x="1216" y="216" fill="#94a3b8" font-size="11">+Pitch +Roll −Yaw</text>
+
+    <rect x="1204" y="236" width="194" height="62" rx="7" fill="#182230" stroke="#2d3b4e"/>
+    <text x="1216" y="256" fill="#38bdf8" font-weight="800" font-family="ui-monospace, monospace">ESC 2 · FR (CCW)</text>
+    <text x="1216" y="275" fill="#e2e8f0">Front-Right · GPIO12</text>
+    <text x="1216" y="290" fill="#94a3b8" font-size="11">+Pitch −Roll +Yaw</text>
+
+    <rect x="1204" y="310" width="194" height="62" rx="7" fill="#182230" stroke="#2d3b4e"/>
+    <text x="1216" y="330" fill="#38bdf8" font-weight="800" font-family="ui-monospace, monospace">ESC 3 · BL (CCW)</text>
+    <text x="1216" y="349" fill="#e2e8f0">Back-Left · GPIO6</text>
+    <text x="1216" y="364" fill="#94a3b8" font-size="11">−Pitch +Roll +Yaw</text>
+
+    <rect x="1204" y="384" width="194" height="62" rx="7" fill="#182230" stroke="#2d3b4e"/>
+    <text x="1216" y="404" fill="#34d399" font-weight="800" font-family="ui-monospace, monospace">ESC 4 · BR (CW)</text>
+    <text x="1216" y="423" fill="#e2e8f0">Back-Right · GPIO13</text>
+    <text x="1216" y="438" fill="#94a3b8" font-size="11">−Pitch −Roll −Yaw</text>
+  </g>
+  <circle cx="1190" cy="176" r="4.5" fill="#10b981"/><circle cx="1190" cy="256" r="4.5" fill="#10b981"/>
+  <circle cx="1190" cy="336" r="4.5" fill="#10b981"/><circle cx="1190" cy="416" r="4.5" fill="#10b981"/>
+
+  <!-- QuadX Top-Down Mini Diagram inside ESC Box -->
+  <g transform="translate(1484, 305)">
+    <rect x="-72" y="-128" width="144" height="256" rx="10" fill="#0f172a" stroke="#293548"/>
+    <text x="0" y="-108" fill="#fbbf24" font-size="11" font-weight="800" text-anchor="middle">NOSE ▲ FRONT</text>
+    <g stroke="#475569" stroke-width="5" stroke-linecap="round">
+      <line x1="-42" y1="-44" x2="42" y2="44"/>
+      <line x1="42" y1="-44" x2="-42" y2="44"/>
+    </g>
+    <rect x="-14" y="-18" width="28" height="36" rx="4" fill="#1e293b" stroke="#64748b"/>
+    <text x="0" y="4" fill="#cbd5e1" font-size="9" font-weight="700" text-anchor="middle">FC</text>
+    <!-- FL CW -->
+    <circle cx="-42" cy="-44" r="22" fill="#111c26" stroke="#10b981" stroke-width="2.2"/>
+    <text x="-42" y="-47" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">FL</text>
+    <text x="-42" y="-35" fill="#94a3b8" font-size="8.5" text-anchor="middle">CW ↻</text>
+    <!-- FR CCW -->
+    <circle cx="42" cy="-44" r="22" fill="#111c26" stroke="#38bdf8" stroke-width="2.2"/>
+    <text x="42" y="-47" fill="#38bdf8" font-size="10" font-weight="800" text-anchor="middle">FR</text>
+    <text x="42" y="-35" fill="#94a3b8" font-size="8.5" text-anchor="middle">CCW ↺</text>
+    <!-- BL CCW -->
+    <circle cx="-42" cy="44" r="22" fill="#111c26" stroke="#38bdf8" stroke-width="2.2"/>
+    <text x="-42" y="41" fill="#38bdf8" font-size="10" font-weight="800" text-anchor="middle">BL</text>
+    <text x="-42" y="53" fill="#94a3b8" font-size="8.5" text-anchor="middle">CCW ↺</text>
+    <!-- BR CW -->
+    <circle cx="42" cy="44" r="22" fill="#111c26" stroke="#10b981" stroke-width="2.2"/>
+    <text x="42" y="41" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">BR</text>
+    <text x="42" y="53" fill="#94a3b8" font-size="8.5" text-anchor="middle">CW ↻</text>
+
+    <text x="0" y="96" fill="#94a3b8" font-size="10" text-anchor="middle">Range: 1000–2000 µs</text>
+    <text x="0" y="112" fill="#94a3b8" font-size="10" text-anchor="middle">Arm Idle: 1050 µs</text>
+  </g>
+  <text x="1204" y="472" fill="#f87171" font-size="12" font-weight="700">Power: Direct from 3S LiPo + Signal GND to FC</text>
+  <text x="1204" y="492" fill="#94a3b8" font-size="11.5">14-bit LEDC PWM · Anti-Saturation Mixer</text>
+  <circle cx="1190" cy="480" r="4.5" fill="#ef4444"/>
+
+  <!-- OLED SSD1306 -->
+  <rect x="1190" y="528" width="382" height="128" rx="12" fill="#131b27" stroke="#38bdf8" stroke-width="1.4" filter="url(#cardShadow)"/>
+  <rect x="1190" y="528" width="382" height="30" rx="12" fill="#10253a"/>
+  <text x="1206" y="548" fill="#38bdf8" font-size="13.5" font-weight="800">OLED 0.96" SSD1306 (Wire1 I2C1 · 0x3C)</text>
+  <g font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="1202" y="590" fill="#38bdf8">SDA ← GPIO9</text>
+    <text x="1202" y="616" fill="#7dd3fc">SCL ← GPIO8</text>
+    <text x="1202" y="640" fill="#60a5fa">VCC ← 3V3 ONLY (No 5V!)</text>
+  </g>
+  <circle cx="1190" cy="586" r="4.5" fill="#38bdf8"/><circle cx="1190" cy="612" r="4.5" fill="#7dd3fc"/><circle cx="1190" cy="636" r="4.5" fill="#3b82f6"/>
+  <text x="1405" y="586" fill="#e2e8f0" font-size="12" font-weight="600">128×64 Field UI</text>
+  <text x="1405" y="606" fill="#94a3b8" font-size="11.5">3 Pages + Offline</text>
+  <text x="1405" y="623" fill="#94a3b8" font-size="11.5">Calib &amp; NVS Menu</text>
+
+  <!-- 3 Calibration Buttons -->
+  <rect x="1190" y="672" width="382" height="114" rx="12" fill="#131b27" stroke="#eab308" stroke-width="1.4" filter="url(#cardShadow)"/>
+  <rect x="1190" y="672" width="382" height="28" rx="12" fill="#26210d"/>
+  <text x="1206" y="691" fill="#facc15" font-size="13" font-weight="800">3× TACTILE CALIBRATION BUTTONS</text>
+  <g font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="1202" y="724" fill="#facc15">UP   → GPIO4</text>
+    <text x="1202" y="748" fill="#facc15">DOWN → GPIO5</text>
+    <text x="1202" y="772" fill="#facc15">OK   → GPIO21</text>
+  </g>
+  <circle cx="1190" cy="720" r="4.5" fill="#eab308"/><circle cx="1190" cy="744" r="4.5" fill="#eab308"/><circle cx="1190" cy="768" r="4.5" fill="#eab308"/>
+  <text x="1370" y="728" fill="#e2e8f0" font-size="12" font-weight="600">INPUT_PULLUP Mode</text>
+  <text x="1370" y="748" fill="#94a3b8" font-size="11.5">Other leg tied to GND</text>
+  <text x="1370" y="766" fill="#94a3b8" font-size="11.5">Auto-locked when ARMED</text>
+
+  <!-- External Nav & Strobe LEDs -->
+  <rect x="1190" y="802" width="382" height="106" rx="12" fill="#131b27" stroke="#ec4899" stroke-width="1.4" filter="url(#cardShadow)"/>
+  <rect x="1190" y="802" width="382" height="28" rx="12" fill="#2a1120"/>
+  <text x="1206" y="821" fill="#f472b6" font-size="13" font-weight="800">EXTERNAL NAV &amp; BEACON LEDs (Active HIGH)</text>
+  <g font-size="11" font-weight="700" font-family="ui-monospace, monospace">
+    <text x="1202" y="843" fill="#f472b6">FRONT  ← R ← GPIO10</text>
+    <text x="1202" y="867" fill="#f472b6">REAR   ← R ← GPIO11</text>
+    <text x="1202" y="891" fill="#f472b6">STROBE ← R ← GPIO14</text>
+  </g>
+  <circle cx="1190" cy="838" r="4.5" fill="#ec4899"/><circle cx="1190" cy="862" r="4.5" fill="#ec4899"/><circle cx="1190" cy="886" r="4.5" fill="#ec4899"/>
+  <text x="1386" y="852" fill="#e2e8f0" font-size="11.5" font-weight="600">Current-limit R (&lt;15 mA)</text>
+  <text x="1386" y="871" fill="#94a3b8" font-size="11">Common Cathode → GND</text>
+  <text x="1386" y="889" fill="#94a3b8" font-size="11">Mode &amp; Failsafe Strobing</text>
+
+  <!-- ==================== FOOTER LEGEND ==================== -->
+  <rect x="28" y="922" width="1544" height="42" rx="10" fill="#141c28" stroke="#293548" stroke-width="1.2"/>
+  <g font-size="12" font-weight="600">
+    <line x1="50" y1="943" x2="82" y2="943" stroke="#f59e0b" stroke-width="3"/><text x="90" y="947" fill="#fbbf24">I2C0 Bus</text>
+    <line x1="175" y1="943" x2="207" y2="943" stroke="#06b6d4" stroke-width="3"/><text x="215" y="947" fill="#22d3ee">UART1 GPS / I2C1</text>
+    <line x1="355" y1="943" x2="387" y2="943" stroke="#a855f7" stroke-width="3"/><text x="395" y="947" fill="#d8b4fe">SBUS RX</text>
+    <line x1="478" y1="943" x2="510" y2="943" stroke="#10b981" stroke-width="3"/><text x="518" y="947" fill="#34d399">400 Hz ESC PWM</text>
+    <line x1="652" y1="943" x2="684" y2="943" stroke="#eab308" stroke-width="3"/><text x="692" y="947" fill="#facc15">Buttons</text>
+    <line x1="770" y1="943" x2="802" y2="943" stroke="#ec4899" stroke-width="3"/><text x="810" y="947" fill="#f472b6">Nav LEDs</text>
+    <line x1="898" y1="943" x2="930" y2="943" stroke="#ef4444" stroke-width="3"/><text x="938" y="947" fill="#f87171">LiPo / 5V Power</text>
+    <line x1="1062" y1="943" x2="1094" y2="943" stroke="#3b82f6" stroke-width="3"/><text x="1102" y="947" fill="#60a5fa">3.3V Regulated</text>
+    <text x="1552" y="947" fill="#64748b" text-anchor="end" font-size="11.5">Pinout verified against QuadX_FC/config.h</text>
+  </g>
+</svg>
